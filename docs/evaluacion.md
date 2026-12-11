@@ -77,3 +77,15 @@ Además, en ResNet y ayuno 3 cifras de Haiku estaban en una página vecina a la 
 - **Modelo: Haiku 5.5 por defecto**; Sonnet 5.5 como "análisis profundo".
 - Quiz: con el barajado al azar, 3 de 10 quizzes tuvieron las 3 correctas en la misma posición (1/16 por azar).
   Ahora cada pregunta recibe una posición distinta.
+
+## PDFs largos (2026-12-10)
+
+Papers reales concatenados; los tokens se contaron con `count_tokens` (gratis).
+
+| Páginas | Tokens de entrada | Resultado con Haiku 5.5 |
+|---|---|---|
+| 100 | 359K | válido, 30 s, US$0,185 |
+| 200 | 718K | no ejecutado (~US$0,36) |
+| 300 | 1,08M | no cabe en el contexto de 1M |
+
+Conclusión: límite de 100 páginas. 30 s queda muy por debajo del tope de 150 s de una Edge Function de Supabase (plan gratis).

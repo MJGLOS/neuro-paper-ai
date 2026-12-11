@@ -15,14 +15,14 @@
 - Evaluación anterior (`eval/run.py`) con 5 PDFs ficticios costó US$1,76. Haiku 5.5 y Sonnet 5.5 tuvieron 100 % de cifras en la página citada. Haiku es entre 15 y 20 veces más barato.
 
 ## Decisiones tomadas
-- **Backend completo, en Azure o AWS. NO Supabase.**
+- **Backend en Supabase** (decidido el 2026-12-10; antes era Azure o AWS sin Supabase, y la fundadora no tiene Azure for Students activado).
 - Repo de la fundadora (MJGLOS/neuro-paper-ai). El usuario es colaborador: trabajar con ramas y PRs.
-- Límite de **300 páginas** por documento.
+- Límite de **100 páginas** por documento (2026-12-10; antes 300). Con ~3.600 tokens por página, 300 páginas son 1,08M tokens y no caben en el contexto de 1M de Haiku. 100 páginas: ~360K tokens, ~30 s, ~US$0,18.
 - Modelo: **Haiku 5.5** (fijado tras la evaluación con papers reales: unos US$0,005 por paper). Sonnet 5.5 queda como "análisis profundo".
 - Se quita la pestaña "Conexión con IA". Cada afirmación lleva su número de página.
 
 ## Pendiente (en este orden)
-1. Decidir la **nube**: Azure (Azure for Students, a nombre de ella, sin tarjeta) o AWS (la cuenta del usuario aparece **cerrada**). Solicitar créditos de startup (Microsoft for Startups, AWS Activate, Anthropic).
+1. Arquitectura en Supabase: el núcleo pasa a **TypeScript en una Edge Function** (`messages.parse` + `zodOutputFormat`); el Python queda para la evaluación. Plan gratis para empezar (se pausa tras 7 días sin uso; Pro cuesta US$25 al mes).
 2. Decidir el **precio de Pro**: la fundadora propone US$15.99. Yo propuse COP 24.900 / US$9.99. Con Haiku hay margen para cualquiera de los dos.
 3. Reescribir `SPEC.md`, aprobarlo, hacer push de la rama y abrir el PR. Después vienen `planning-and-task-breakdown` y la construcción.
 
