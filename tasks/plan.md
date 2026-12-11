@@ -57,6 +57,6 @@ Pasar del sitio estático roto (llama a Anthropic desde el navegador, sin clave)
 
 ## Preguntas abiertas (necesitan a una persona)
 
-- **¿A nombre de quién se crea el proyecto de Supabase?** Propuesta: de la fundadora (el repo y GitHub Pages son suyos), con el colaborador invitado. Bloquea la tarea 1.
+- ~~¿A nombre de quién se crea el proyecto de Supabase?~~ **Resuelto (2026-12-10): a nombre de la fundadora**, con el colaborador invitado.
 - **Precio de Pro** y **texto del aviso de privacidad:** los decide la fundadora. Bloquean solo la tarea 10.
 - **Límite de gasto en la consola de Anthropic** (p. ej., US$20 al mes): ¿ya está puesto? Lo revisa quien administre la cuenta antes de la tarea 3.

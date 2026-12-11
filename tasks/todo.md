@@ -18,7 +18,7 @@ Cada tarea va en su propia rama y PR contra `main` (el repo es de la fundadora).
 - [ ] `git grep -n "sk-ant"` no encuentra nada
 - [ ] Manual: el proyecto aparece en el panel de Supabase
 
-**Dependencias:** Ninguna (bloqueada por la pregunta "¿a nombre de quién?")
+**Dependencias:** Ninguna. La fundadora crea el proyecto con su cuenta (plan gratis) e invita al colaborador como miembro.
 
 **Archivos:** `supabase/config.toml`, `.gitignore`
 
