@@ -113,11 +113,15 @@ def validate(a: Analysis, page_count: int) -> list[str]:
 
 
 def shuffle_quiz(a: Analysis, rng=random) -> Analysis:
-    """Baraja las opciones de cada pregunta: el modelo tiende a poner la correcta siempre en el mismo lugar."""
-    for q in a.quiz:
-        right = q.options[q.correct]
+    """Baraja las opciones: el modelo tiende a poner la correcta siempre en el mismo lugar.
+
+    Cada pregunta del quiz recibe una posición correcta distinta (requiere quiz válido: 3 preguntas, 4 opciones).
+    """
+    for q, target in zip(a.quiz, rng.sample(range(4), len(a.quiz))):
+        right = q.options.pop(q.correct)
         rng.shuffle(q.options)
-        q.correct = q.options.index(right)
+        q.options.insert(target, right)
+        q.correct = target
     return a
 
 

@@ -32,6 +32,7 @@ positions = set()
 for seed in range(20):
     a = shuffle_quiz(sample(quiz=[dict(q, options=list(q['options'])) for q in qs]), random.Random(seed))
     assert all(q.options[q.correct] == 'ok' and sorted(q.options) == ['ok', 'x', 'y', 'z'] for q in a.quiz)
+    assert len({q.correct for q in a.quiz}) == 3  # nunca dos correctas en la misma posición
     positions |= {q.correct for q in a.quiz}
 assert positions == {0, 1, 2, 3}
 

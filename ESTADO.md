@@ -10,21 +10,21 @@
   - **Límites:** ~US$20 al mes y 5–10 h por semana por persona.
 - Primer borrador de `SPEC.md`, desactualizado: hay que reescribirlo con las decisiones de abajo.
 - Núcleo de análisis: `backend/analyze.py` (prompt, esquema, `validate`, `cost`) y `backend/test_analyze.py`, que pasa.
-- `analyze_checked()`: reintenta una vez si `validate()` falla o la respuesta se corta (no reintenta una negativa) y baraja las opciones del quiz. Lo usa `eval/run.py`, que suma el costo de cada intento.
-- Evaluación de modelos: `eval/run.py` y resultados en `docs/evaluacion.md`. Con 5 PDFs ficticios costó US$1,76. Haiku 5.5 y Sonnet 5.5 tuvieron 100 % de cifras en la página citada. Haiku es entre 15 y 20 veces más barato.
+- `analyze_checked()`: reintenta una vez si `validate()` falla o la respuesta se corta (no reintenta una negativa) y baraja las opciones del quiz (cada pregunta con la correcta en una posición distinta). Lo usa `eval/run.py`, que suma el costo de cada intento.
+- Evaluación con 4 papers **reales** (ResNet, BERT, ayuno en Nat Commun, probióticos en Transl Psychiatry) más un escaneo generado: los 10 análisis fueron válidos al primer intento y ~100 % de las cifras estaban en la página citada en los dos modelos. Costó US$0,57. Resultados en `docs/evaluacion.md`; la verificación de cifras es `eval/cifras.py`. Los PDFs ficticios están en `eval/papers/ficticios/`.
+- Evaluación anterior (`eval/run.py`) con 5 PDFs ficticios costó US$1,76. Haiku 5.5 y Sonnet 5.5 tuvieron 100 % de cifras en la página citada. Haiku es entre 15 y 20 veces más barato.
 
 ## Decisiones tomadas
 - **Backend completo, en Azure o AWS. NO Supabase.**
 - Repo de la fundadora (MJGLOS/neuro-paper-ai). El usuario es colaborador: trabajar con ramas y PRs.
 - Límite de **300 páginas** por documento.
-- Modelo candidato: **Haiku 5.5**. Sonnet 5.5 queda como opción "análisis profundo".
+- Modelo: **Haiku 5.5** (fijado tras la evaluación con papers reales: unos US$0,005 por paper). Sonnet 5.5 queda como "análisis profundo".
 - Se quita la pestaña "Conexión con IA". Cada afirmación lleva su número de página.
 
 ## Pendiente (en este orden)
-1. Repetir `eval/run.py` con 3 o 4 papers **reales** (arXiv o PubMed Central, con dos columnas, figuras y un escaneo) y fijar el modelo.
-2. Decidir la **nube**: Azure (Azure for Students, a nombre de ella, sin tarjeta) o AWS (la cuenta del usuario aparece **cerrada**). Solicitar créditos de startup (Microsoft for Startups, AWS Activate, Anthropic).
-3. Decidir el **precio de Pro**: la fundadora propone US$15.99. Yo propuse COP 24.900 / US$9.99. Con Haiku hay margen para cualquiera de los dos.
-4. Reescribir `SPEC.md`, aprobarlo, hacer push de la rama y abrir el PR. Después vienen `planning-and-task-breakdown` y la construcción.
+1. Decidir la **nube**: Azure (Azure for Students, a nombre de ella, sin tarjeta) o AWS (la cuenta del usuario aparece **cerrada**). Solicitar créditos de startup (Microsoft for Startups, AWS Activate, Anthropic).
+2. Decidir el **precio de Pro**: la fundadora propone US$15.99. Yo propuse COP 24.900 / US$9.99. Con Haiku hay margen para cualquiera de los dos.
+3. Reescribir `SPEC.md`, aprobarlo, hacer push de la rama y abrir el PR. Después vienen `planning-and-task-breakdown` y la construcción.
 
 ## Cómo correr
 ```bash
