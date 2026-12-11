@@ -1,6 +1,7 @@
 """NeuroPaper AI — análisis de un PDF con Claude (núcleo reutilizable por el backend)."""
 
 import base64
+import random
 
 import anthropic
 from pydantic import BaseModel
@@ -109,3 +110,33 @@ def validate(a: Analysis, page_count: int) -> list[str]:
     if len(a.debate) != 5:
         problems.append(f'debate tiene {len(a.debate)} preguntas')
     return problems
+
+
+def shuffle_quiz(a: Analysis, rng=random) -> Analysis:
+    """Baraja las opciones de cada pregunta: el modelo tiende a poner la correcta siempre en el mismo lugar."""
+    for q in a.quiz:
+        right = q.options[q.correct]
+        rng.shuffle(q.options)
+        q.correct = q.options.index(right)
+    return a
+
+
+def analyze_checked(client: anthropic.Anthropic, model: str, pdf_bytes: bytes, page_count: int, attempts: int = 2):
+    """analyze + validate, con reintento. Devuelve (Analysis | None, problemas, respuestas de todos los intentos).
+
+    Mostrar el análisis solo si problemas está vacío (ahí el quiz ya viene barajado); si no, el Analysis
+    es el último intento inválido, útil para depurar. Sumar el uso de todas las respuestas para el costo.
+    """
+    result, responses, problems = None, [], []
+    for _ in range(attempts):
+        result, resp = analyze(client, model, pdf_bytes)
+        responses.append(resp)
+        if result is None:
+            problems = [f'sin resultado ({resp.stop_reason})']
+            if resp.stop_reason == 'refusal':
+                break  # reintentar no cambia una negativa
+            continue
+        problems = validate(result, page_count)
+        if not problems:
+            return shuffle_quiz(result), [], responses
+    return result, problems, responses

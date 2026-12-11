@@ -17,7 +17,7 @@ sys.path.insert(0, str(ROOT / 'backend'))
 import anthropic  # noqa: E402
 from pypdf import PdfReader  # noqa: E402
 
-from analyze import PRICES, analyze, cost, count_tokens, validate  # noqa: E402
+from analyze import PRICES, analyze_checked, cost, count_tokens  # noqa: E402
 
 MAX_BYTES = 23 * 1024 * 1024  # ponytail: base64 infla ~33% y la petición tope es 32 MB; más grande → Files API
 OUTPUT_ESTIMATE = 6_000  # tokens de salida supuestos para la estimación
@@ -48,23 +48,21 @@ for pdf in pdfs:
             continue
         t0 = time.time()
         try:
-            result, resp = analyze(client, model, data)
+            result, problems, resps = analyze_checked(client, model, data, pages)
         except anthropic.APIError as e:
             rows.append(f'| {pdf.name} | {pages} | {model} | error API: {e} | | | |')
             continue
         secs = time.time() - t0
-        u = resp.usage
-        usd = cost(model, u.input_tokens, u.output_tokens)
+        inp = sum(r.usage.input_tokens for r in resps)
+        out = sum(r.usage.output_tokens for r in resps)
+        usd = sum(cost(model, r.usage.input_tokens, r.usage.output_tokens) for r in resps)  # por intento: el tramo de 100K es por llamada
         total += usd
-        if result is None:
-            status = f'sin resultado ({resp.stop_reason})'
-        else:
-            problems = validate(result, pages)
-            status = 'válido' if not problems else 'inválido: ' + '; '.join(problems)
+        status = ('válido' if not problems else 'inválido: ' + '; '.join(problems)) + f' ({len(resps)} intento/s)'
+        if result is not None:
             (out_dir / f'{pdf.stem}.{model}.json').write_text(result.model_dump_json(indent=2))
             for c in random.sample(result.summary, min(3, len(result.summary))):
                 checks.append(f'| {pdf.name} | {model} | {c.text} | {c.pages} | [ ] |')
-        rows.append(f'| {pdf.name} | {pages} | {model} | {status} | {secs:.0f} s | {u.input_tokens:,} / {u.output_tokens:,} | ${usd:.3f} |')
+        rows.append(f'| {pdf.name} | {pages} | {model} | {status} | {secs:.0f} s | {inp:,} / {out:,} | ${usd:.3f} |')
         print(rows[-1])
 
 if not run:

@@ -1,6 +1,6 @@
 # Estado de NeuroPaper AI — dónde quedamos
 
-Última sesión: **2026-10-27** · Rama: `eval/modelo` (commit local, **sin push** al repo de la fundadora)
+Última sesión: **2026-12-10** · Rama: `eval/modelo` (ya está en el remoto; el último commit es local, **sin push**; no hay PR)
 
 ## Hecho
 - Auditoría del repo y del sitio: `docs/AUDITORIA-2026-10-27.md`. El sitio publicado no funciona (`app.js` da 404, sin backend ni clave).
@@ -10,6 +10,7 @@
   - **Límites:** ~US$20 al mes y 5–10 h por semana por persona.
 - Primer borrador de `SPEC.md`, desactualizado: hay que reescribirlo con las decisiones de abajo.
 - Núcleo de análisis: `backend/analyze.py` (prompt, esquema, `validate`, `cost`) y `backend/test_analyze.py`, que pasa.
+- `analyze_checked()`: reintenta una vez si `validate()` falla o la respuesta se corta (no reintenta una negativa) y baraja las opciones del quiz. Lo usa `eval/run.py`, que suma el costo de cada intento.
 - Evaluación de modelos: `eval/run.py` y resultados en `docs/evaluacion.md`. Con 5 PDFs ficticios costó US$1,76. Haiku 5.5 y Sonnet 5.5 tuvieron 100 % de cifras en la página citada. Haiku es entre 15 y 20 veces más barato.
 
 ## Decisiones tomadas
@@ -21,10 +22,9 @@
 
 ## Pendiente (en este orden)
 1. Repetir `eval/run.py` con 3 o 4 papers **reales** (arXiv o PubMed Central, con dos columnas, figuras y un escaneo) y fijar el modelo.
-2. Agregar a `analyze.py` un reintento si `validate()` falla y el barajado de las opciones del quiz (Haiku puso todas las correctas en B).
-3. Decidir la **nube**: Azure (Azure for Students, a nombre de ella, sin tarjeta) o AWS (la cuenta del usuario aparece **cerrada**). Solicitar créditos de startup (Microsoft for Startups, AWS Activate, Anthropic).
-4. Decidir el **precio de Pro**: la fundadora propone US$15.99. Yo propuse COP 24.900 / US$9.99. Con Haiku hay margen para cualquiera de los dos.
-5. Reescribir `SPEC.md`, aprobarlo, hacer push de la rama y abrir el PR. Después vienen `planning-and-task-breakdown` y la construcción.
+2. Decidir la **nube**: Azure (Azure for Students, a nombre de ella, sin tarjeta) o AWS (la cuenta del usuario aparece **cerrada**). Solicitar créditos de startup (Microsoft for Startups, AWS Activate, Anthropic).
+3. Decidir el **precio de Pro**: la fundadora propone US$15.99. Yo propuse COP 24.900 / US$9.99. Con Haiku hay margen para cualquiera de los dos.
+4. Reescribir `SPEC.md`, aprobarlo, hacer push de la rama y abrir el PR. Después vienen `planning-and-task-breakdown` y la construcción.
 
 ## Cómo correr
 ```bash
