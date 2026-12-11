@@ -1,6 +1,6 @@
 # Spec: NeuroPaper AI — MVP de validación
 
-Estado: **borrador v2, pendiente de aprobación** · 2026-12-10
+Estado: **v2 aprobado por el colaborador** · 2026-12-10 · pendiente de revisión de la fundadora en el PR
 
 Fuentes: intención confirmada en la entrevista, `docs/CONTEXTO.md`, `docs/AUDITORIA-2026-10-27.md` y la evaluación con papers reales (`docs/evaluacion.md`).
 
