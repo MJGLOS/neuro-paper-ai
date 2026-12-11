@@ -24,7 +24,8 @@
 ## Pendiente (en este orden)
 1. Arquitectura en Supabase: el núcleo pasa a **TypeScript en una Edge Function** (`messages.parse` + `zodOutputFormat`); el Python queda para la evaluación. Plan gratis para empezar (se pausa tras 7 días sin uso; Pro cuesta US$25 al mes).
 2. Decidir el **precio de Pro**: la fundadora propone US$15.99. Yo propuse COP 24.900 / US$9.99. Con Haiku hay margen para cualquiera de los dos.
-3. `SPEC.md` v2 aprobado por el usuario (2026-12-10) y PR abierto; falta la revisión de la fundadora. Después vienen `planning-and-task-breakdown` y la construcción.
+3. `SPEC.md` v2 aprobado por el usuario (2026-12-10) y PR #1 abierto; falta la revisión de la fundadora.
+4. Plan en `tasks/plan.md` y tareas en `tasks/todo.md` (11 tareas, 3 fases). Para empezar la tarea 1 hay que decidir a nombre de quién va el proyecto de Supabase.
 
 ## Cómo correr
 ```bash
