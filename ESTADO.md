@@ -1,0 +1,37 @@
+# Estado de NeuroPaper AI — dónde quedamos
+
+Última sesión: **2026-12-10** · Rama: `eval/modelo` (subida; PR abierto contra `main`)
+
+## Hecho
+- Auditoría del repo y del sitio: `docs/AUDITORIA-2026-10-27.md`. El sitio publicado no funciona (`app.js` da 404, sin backend ni clave).
+- Intención confirmada (entrevista):
+  - **Usuarios:** compañeros de sistemas de la fundadora que leen papers de IA (pruebas gratis) y estudiantes de medicina, a través de sus amigas (validar el pago).
+  - **Éxito en ~6 semanas:** de 5 a 10 usuarios, la mitad vuelve por su cuenta, y de 1 a 3 pagos.
+  - **Límites:** ~US$20 al mes y 5–10 h por semana por persona.
+- Primer borrador de `SPEC.md`, desactualizado: hay que reescribirlo con las decisiones de abajo.
+- Núcleo de análisis: `backend/analyze.py` (prompt, esquema, `validate`, `cost`) y `backend/test_analyze.py`, que pasa.
+- `analyze_checked()`: reintenta una vez si `validate()` falla o la respuesta se corta (no reintenta una negativa) y baraja las opciones del quiz (cada pregunta con la correcta en una posición distinta). Lo usa `eval/run.py`, que suma el costo de cada intento.
+- Evaluación con 4 papers **reales** (ResNet, BERT, ayuno en Nat Commun, probióticos en Transl Psychiatry) más un escaneo generado: los 10 análisis fueron válidos al primer intento y ~100 % de las cifras estaban en la página citada en los dos modelos. Costó US$0,57. Resultados en `docs/evaluacion.md`; la verificación de cifras es `eval/cifras.py`. Los PDFs ficticios están en `eval/papers/ficticios/`.
+- Evaluación anterior (`eval/run.py`) con 5 PDFs ficticios costó US$1,76. Haiku 5.5 y Sonnet 5.5 tuvieron 100 % de cifras en la página citada. Haiku es entre 15 y 20 veces más barato.
+
+## Decisiones tomadas
+- **Backend en Supabase** (decidido el 2026-12-10; antes era Azure o AWS sin Supabase, y la fundadora no tiene Azure for Students activado).
+- Repo de la fundadora (MJGLOS/neuro-paper-ai). El usuario es colaborador: trabajar con ramas y PRs.
+- Límite de **100 páginas** por documento (2026-12-10; antes 300). Con ~3.600 tokens por página, 300 páginas son 1,08M tokens y no caben en el contexto de 1M de Haiku. 100 páginas: ~360K tokens, ~30 s, ~US$0,18.
+- Modelo: **Haiku 5.5** (fijado tras la evaluación con papers reales: unos US$0,005 por paper). Sonnet 5.5 queda como "análisis profundo".
+- Se quita la pestaña "Conexión con IA". Cada afirmación lleva su número de página.
+
+## Pendiente (en este orden)
+1. Arquitectura en Supabase: el núcleo pasa a **TypeScript en una Edge Function** (`messages.parse` + `zodOutputFormat`); el Python queda para la evaluación. Plan gratis para empezar (se pausa tras 7 días sin uso; Pro cuesta US$25 al mes).
+2. Decidir el **precio de Pro**: la fundadora propone US$15.99. Yo propuse COP 24.900 / US$9.99. Con Haiku hay margen para cualquiera de los dos.
+3. `SPEC.md` v2 aprobado por el usuario (2026-12-10) y PR #1 abierto; falta la revisión de la fundadora.
+4. Plan en `tasks/plan.md` y tareas en `tasks/todo.md` (11 tareas, 3 fases). El proyecto de Supabase va **a nombre de la fundadora** (ella lo crea y nos invita). Falta confirmar si la cuenta de Anthropic tiene un límite de gasto mensual.
+
+## Cómo correr
+```bash
+uv venv .venv && uv pip install --python .venv/bin/python -r requirements.txt
+.venv/bin/python backend/test_analyze.py   # pruebas
+.venv/bin/python eval/run.py               # estimación gratis
+.venv/bin/python eval/run.py --run         # análisis real (gasta créditos)
+```
+`.env` tiene `ANTHROPIC_API_KEY` (no versionado). El script ignora a propósito el proxy local OmniRoute (`ANTHROPIC_BASE_URL`).
