@@ -1,6 +1,6 @@
 # Estado de NeuroPaper AI — dónde quedamos
 
-Última sesión: **2026-12-29** · PRs abiertos: #2 (tarea 2), #3 (tarea 1) y #4 (tarea 3, incluye #2 y #3). PR #1 fusionado en `main` (2026-12-11).
+Última sesión: **2026-12-30** · PRs #1–#4 fusionados. Rama `rediseno` subida con un PR que trae las tareas 4, 5 y 6 y el rediseño.
 
 ## Hecho
 - Auditoría del repo y del sitio: `docs/AUDITORIA-2026-10-27.md`. El sitio publicado no funciona (`app.js` da 404, sin backend ni clave).
@@ -18,6 +18,25 @@
 - **Tarea 2 hecha (2026-12-29):** `supabase/functions/analyze/analyze.ts` (port del núcleo) con `analyze_test.ts`; pasan `deno test -R supabase/functions/analyze/` y `deno check`. Prueba de humo real con ResNet en Haiku 5.5: válido al primer intento, 14 s, 44K/2,6K tokens (~US$0,006). Usa `messages.create` + `zodOutputFormat` en vez de `messages.parse` (este lanza con JSON cortado y se pierde el uso). Deno 2.9.10 instalado; versiones fijas: `@anthropic-ai/sdk@1.21.0`, `zod@4.6.7`.
 - **Tarea 3 hecha (2026-12-29):** Edge Function `analyze` (`index.ts`) desplegada en Supabase, con `verify_jwt` activo (pide la clave anon del proyecto). Los 5 papers reales y uno de 9,8 MB (13 MB en base64) responden 200 en 11–15 s, válidos al primer intento, ~US$0,005 cada uno; 101 páginas → 413 sin llamar a Claude; `pdf-lib` tarda menos de 100 ms. No hace falta el plan B de Storage. Detalles en `docs/evaluacion.md`.
   - **Ojo:** la función todavía no pide login. Cualquiera con la clave anon puede gastar créditos; la clave aún no está publicada en ningún lado. Hay que poner el login (tarea 5) antes o junto con publicar el frontend con esa clave.
+- **Tarea 4 hecha (2026-12-29):** `app (1).js` → `app.js`; llama a la función (no a Anthropic), todo con `textContent`/`addEventListener`, páginas ("p. 4") en resumen, conceptos y explicaciones del quiz, sin la pestaña "Conexión con IA", mensajes para 400/413/422/502. La función ahora responde CORS solo a `http://localhost:8000` y `https://mjglos.github.io`. Probado en Chrome con Playwright (ResNet de punta a punta, quiz, 101 páginas, consola sin errores). Se cambió una línea del prompt (explicaciones sin letras de opción); evaluación repetida en `docs/evaluacion.md`.
+  - El sitio de GitHub Pages (https://mjglos.github.io/neuro-paper-ai/) publica `main`: fusionar la tarea 4 publica la clave anon y deja la función abierta hasta el login (tarea 6).
+- **Tarea 5 hecha (2026-12-29):** `supabase/migrations/0001_init.sql` (profiles, analyses, trigger de perfil free, RLS) y `supabase/tests/rls.sql`, que pasa en local (y falla si se abre un hueco). **Falta aplicarla al proyecto remoto** (`supabase db push --remote`, lo corre el usuario).
+- **Tarea 6 en curso (2026-12-29):** login con enlace mágico (supabase-js 2.120.0 desde jsDelivr con hash SRI). La función exige sesión (la clave anon ya recibe 401, desplegada) y guarda el análisis con la service role vía REST (sin dependencias nuevas); responde `{ id, result }`. Migración aplicada en remoto y URLs de Auth configuradas por el usuario; el login funcionó. Falta ver una fila guardada en `analyses` (el correo de Supabase llegó a su límite por hora).
+  - El correo de Supabase por defecto solo envía a miembros de la organización y pocos por hora: para usuarios reales hace falta un SMTP propio (por ejemplo Resend) antes de publicar.
+- **Rediseño (2026-12-29/30, rama `rediseno`):** pasó por varias versiones con el usuario (sobria → azul y lima → oscura). La final sigue las dos imágenes de referencia que mandó (estilo "laboratorio de noche"), sin los elementos que delatan IA:
+  - Tema único oscuro, violeta + cian, Plus Jakarta Sans (cursiva real) + Geist Mono, íconos Phosphor.
+  - Imágenes: dibujos de **Santiago Ramón y Cajal** (dominio público, Wikimedia Commons) convertidos en líneas luminosas en `img/` (~1,4 MB en total). Crédito en el pie.
+  - Inicio: marco redondeado, menú en píldora, neurona con órbitas, 5 tarjetas de vidrio. Ejemplo real de ResNet en su propia sección. Logo nuevo (`logo.svg`, N de neuronas sobre una hoja).
+  - Resultados: barra lateral con las pestañas y anillo con el puntaje real del quiz.
+  - Parallax con scroll (CSS `animation-timeline`, sin JS) y con el mouse en el inicio; todo se detiene con "reducir movimiento".
+  - Sin buscador, sin cifras inventadas, sin avatares falsos.
+  - Falta: aprobación de la fundadora y un contacto real para pedir Pro ("Pronto publicamos cómo pedirlo").
+
+## Punto de pausa (2026-12-30)
+1. Que la fundadora revise y fusione el PR de `rediseno` (tareas 4–6 + rediseño). Al fusionarlo, GitHub Pages publica el sitio nuevo; la clave anon ya no es un riesgo porque la función exige sesión.
+2. Terminar la tarea 6: entrar (cuando el correo de Supabase deje), analizar un paper y ver la fila en `analyses` con tokens reales; comprobar que 422/502 no guardan fila.
+3. Actualizar `eval/medir_funcion.sh` (con la clave anon ahora recibe 401).
+4. SMTP propio antes de usuarios reales. Luego tareas 7+ (historial, cuota con backfill de `profiles`).
 
 ## Decisiones tomadas
 - **Backend en Supabase** (decidido el 2026-12-10; antes era Azure o AWS sin Supabase, y la fundadora no tiene Azure for Students activado).

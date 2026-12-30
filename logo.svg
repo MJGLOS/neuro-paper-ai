@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="NeuroPaper">
+  <!-- Hoja con la esquina doblada + una N hecha de neuronas conectadas -->
+  <path d="M14 0H46L64 18V50A14 14 0 0 1 50 64H14A14 14 0 0 1 0 50V14A14 14 0 0 1 14 0Z" fill="#7c6cff"/>
+  <path d="M46 0V12A6 6 0 0 0 52 18H64Z" fill="#c4bbff"/>
+  <path d="M19 45V21L45 45V25" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="19" cy="45" r="5.5" fill="#5ee7ff"/>
+  <circle cx="19" cy="21" r="5.5" fill="#5ee7ff"/>
+  <circle cx="45" cy="45" r="5.5" fill="#5ee7ff"/>
+  <circle cx="45" cy="25" r="5.5" fill="#5ee7ff"/>
+</svg>

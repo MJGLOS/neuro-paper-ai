@@ -74,13 +74,13 @@ Cada tarea va en su propia rama y PR contra `main` (el repo es de la fundadora).
 **Descripción:** Renombrar `app (1).js` a `app.js`, cambiar `callAPI` para que llame a la función (no a Anthropic) y reescribir `renderResults` con `textContent` y `addEventListener` (hallazgo 9 de la auditoría). Mostrar las páginas ("p. 4") en el resumen, los conceptos y las explicaciones del quiz. Quitar la pestaña "Conexión con IA". Mensajes claros para `413`, `422` y `502`.
 
 **Criterios de aceptación:**
-- [ ] Subir un paper real en `http://localhost:8000` muestra resumen, explicación sencilla, conceptos, quiz y debate con sus páginas
-- [ ] `git grep -n "innerHTML\|onclick=" app.js` no encuentra datos del modelo metidos en HTML
-- [ ] Un PDF de más de 100 páginas muestra el mensaje de límite
+- [x] Subir un paper real en `http://localhost:8000` muestra resumen, explicación sencilla, conceptos, quiz y debate con sus páginas
+- [x] `git grep -n "innerHTML\|onclick=" app.js` no encuentra datos del modelo metidos en HTML
+- [x] Un PDF de más de 100 páginas muestra el mensaje de límite
 
 **Verificación:**
-- [ ] Manual: consola del navegador sin errores ni 404
-- [ ] Manual: el quiz marca bien la respuesta correcta tras el barajado
+- [x] Manual: consola del navegador sin errores ni 404
+- [x] Manual: el quiz marca bien la respuesta correcta tras el barajado
 
 **Dependencias:** Tarea 3
 
@@ -91,8 +91,8 @@ Cada tarea va en su propia rama y PR contra `main` (el repo es de la fundadora).
 ---
 
 ## Checkpoint 1 (tras las tareas 1 a 4)
-- [ ] `deno test` pasa
-- [ ] Un paper real de punta a punta desde el navegador local
+- [x] `deno test` pasa
+- [x] Un paper real de punta a punta desde el navegador local
 - [ ] Revisión con el usuario antes de seguir
 
 ---
@@ -102,12 +102,12 @@ Cada tarea va en su propia rama y PR contra `main` (el repo es de la fundadora).
 **Descripción:** Migración `0001_init.sql` con las tablas del spec, un trigger que crea el `profile` (plan `free`) al registrarse y políticas RLS: cada usuario lee y borra solo sus `analyses` y lee su `profile`; nadie cambia `plan` desde el cliente.
 
 **Criterios de aceptación:**
-- [ ] `supabase db reset` aplica la migración sin errores
-- [ ] Con dos usuarios de prueba, A no puede leer ni borrar filas de B, ni cambiar su propio `plan`
-- [ ] Borrar un usuario de `auth.users` borra sus `analyses` (cascada)
+- [x] `supabase db reset` aplica la migración sin errores
+- [x] Con dos usuarios de prueba, A no puede leer ni borrar filas de B, ni cambiar su propio `plan`
+- [x] Borrar un usuario de `auth.users` borra sus `analyses` (cascada)
 
 **Verificación:**
-- [ ] Script SQL de verificación de RLS en `supabase/tests/rls.sql`, ejecutado en local
+- [x] Script SQL de verificación de RLS en `supabase/tests/rls.sql`, ejecutado en local
 
 **Dependencias:** Tarea 1
 
@@ -122,7 +122,7 @@ Cada tarea va en su propia rama y PR contra `main` (el repo es de la fundadora).
 **Descripción:** En el frontend, entrar con el correo (enlace mágico) y cerrar sesión. La función responde `401` sin sesión válida y, si el análisis es válido, lo inserta en `analyses` con `file_name`, `page_count`, `model` y tokens (sumados de todos los intentos), y responde `200 { id, result }`.
 
 **Criterios de aceptación:**
-- [ ] Sin sesión, la función responde `401` y el frontend pide entrar
+- [x] Sin sesión, la función responde `401` y el frontend pide entrar
 - [ ] Tras un análisis válido hay una fila nueva en `analyses` con los tokens reales
 - [ ] Un análisis inválido (`422`) o un fallo (`502`) no crea fila
 

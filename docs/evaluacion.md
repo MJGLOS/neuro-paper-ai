@@ -106,3 +106,12 @@ Conclusión: límite de 100 páginas. 30 s queda muy por debajo del tope de 150 
 | Texto que no es PDF | 19 B | — | 400 sin llamar a Claude | 0,2 s | — | — | — |
 
 Conclusiones: una petición de 13 MB (10 MB en base64) llega sin problema, así que no hace falta el plan B de Storage. Contar páginas tarda menos de 100 ms (tiempo de reloj, que incluye la CPU), muy lejos de los 2 s de CPU. Todo costó unos US$0,03.
+
+## Prompt: explicaciones sin letras (2026-12-29)
+
+En la prueba del navegador, una explicación del quiz decía "(opción A)", pero como las opciones se barajan, esa letra podía no corresponder. Se cambió una línea del prompt (en `backend/analyze.py` y `analyze.ts` a la vez): la explicación no debe mencionar letras ni posiciones de las opciones. Antes, 0 de 61 explicaciones guardadas tenían el problema, así que era raro, pero pasaba.
+
+Evaluación repetida con Haiku 5.5 a través de la función desplegada (los 5 papers reales, ~US$0,03; los resultados anteriores están en `eval/out/2026-12-10/`):
+- 5 de 5 válidos al primer intento, en 12–13 s.
+- `eval/cifras.py`: 67 de 68 cifras en la página citada; la otra, en la página vecina (BERT); ninguna sin encontrar.
+- 0 de 15 explicaciones mencionan letras o posiciones.

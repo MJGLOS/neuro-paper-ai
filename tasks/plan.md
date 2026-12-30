@@ -22,13 +22,13 @@ Pasar del sitio estático roto (llama a Anthropic desde el navegador, sin clave)
 ### Fase 1: Análisis sin login (riesgo primero)
 - [x] Tarea 2: Núcleo `analyze.ts` en TypeScript con pruebas
 - [x] Tarea 3: Edge Function `analyze` desplegada y medida con papers reales
-- [ ] Tarea 4: Frontend conectado a la función
+- [x] Tarea 4: Frontend conectado a la función
 
 ### Checkpoint 1
 - [ ] Un paper real subido desde el navegador muestra el análisis con páginas, sin errores en consola
 
 ### Fase 2: Cuentas e historial
-- [ ] Tarea 5: Esquema `profiles` + `analyses` con RLS
+- [x] Tarea 5: Esquema `profiles` + `analyses` con RLS
 - [ ] Tarea 6: Login con enlace mágico; la función exige sesión y guarda el análisis
 - [ ] Tarea 7: Historial: listar, abrir y borrar análisis
 - [ ] Tarea 8: Borrar la cuenta

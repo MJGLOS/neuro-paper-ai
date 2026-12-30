@@ -19,7 +19,7 @@ Devuelve:
 - simple: explicación de 3 a 4 oraciones para alguien sin formación en el área, con una analogía cotidiana.
 - concepts: 5 a 8 conceptos clave con una definición breve según el documento.
 - quiz: exactamente 3 preguntas de comprensión, 4 opciones cada una, "correct" = índice 0-3 de la correcta,
-  y una explicación que cite el documento. Varía la posición de la respuesta correcta.
+  y una explicación que cite el documento, sin mencionar letras ni posiciones de las opciones (se barajan).
 - debate: exactamente 5 preguntas abiertas de pensamiento crítico (metodología, limitaciones, implicaciones).`;
 
 // ── Esquema ────────────────────────────────────────
