@@ -67,8 +67,10 @@ img { max-width: 100%; }
 [hidden] { display: none !important; }
 :focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
 
-.wrap { width: 100%; max-width: 1200px; margin-inline: auto; padding-inline: 16px; }
-@media (min-width: 768px) { .wrap { padding-inline: 32px; } }
+/* Todo ocupa el ancho de la pantalla; solo queda un margen lateral (--gutter) */
+:root { --gutter: 16px; }
+@media (min-width: 768px) { :root { --gutter: 24px; } }
+.wrap { width: 100%; padding-inline: calc(var(--gutter) + 16px); }
 
 .sr-only {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
@@ -107,9 +109,9 @@ img { max-width: 100%; }
 .input:focus { outline: none; }
 
 /* ── Barra superior ───────────────────────────── */
-.topbar { position: sticky; top: 0; z-index: 20; padding: 12px 16px 0; }
+.topbar { position: sticky; top: 0; z-index: 20; padding: 12px var(--gutter) 0; }
 .topbar-inner {
-  max-width: 1240px; margin-inline: auto; height: 64px; padding: 0 12px 0 20px;
+  height: 64px; padding: 0 12px 0 20px;
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
   background: rgb(8 10 28 / 0.72); border: 1px solid var(--border); border-radius: var(--r-pill);
   backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%);
@@ -140,10 +142,10 @@ img { max-width: 100%; }
 @media (max-width: 720px) { .pillnav { display: none; } .topbar-inner { padding-left: 14px; } }
 
 /* ── Inicio: el marco ─────────────────────────── */
-.hero-band { padding: 16px 16px 0; }
+.hero-band { padding: 16px var(--gutter) 0; }
 .frame {
   position: relative; overflow: hidden; isolation: isolate;
-  max-width: 1240px; margin-inline: auto; border-radius: 32px;
+  border-radius: 32px;
   background: radial-gradient(900px 600px at 75% 30%, rgb(90 70 255 / 0.22), transparent 65%), var(--frame);
   border: 1px solid var(--border);
   box-shadow: 0 40px 120px -40px rgb(60 40 200 / 0.5);
@@ -287,13 +289,21 @@ img { max-width: 100%; }
 .foot-pill i { color: var(--hl); }
 
 /* ── Ejemplo ──────────────────────────────────── */
-.demo { display: grid; gap: 32px; align-items: center; padding-top: 112px; padding-bottom: 96px; }
+/* Ejemplo y Planes: recuadros de vidrio a todo el ancho, como el del inicio */
+.band {
+  position: relative; overflow: hidden; margin: 16px var(--gutter) 0; padding: clamp(32px, 5vw, 72px);
+  border-radius: 32px; border: 1px solid var(--border);
+  background: radial-gradient(900px 500px at 85% 20%, rgb(90 70 255 / 0.16), transparent 65%), rgb(10 12 32 / 0.55);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 40px 120px -40px rgb(60 40 200 / 0.4);
+}
+.demo { display: grid; gap: 32px; align-items: center; }
 @media (min-width: 900px) { .demo { grid-template-columns: 0.85fr 1.15fr; gap: 56px; } }
 .demo h2, .plans h2 { font-size: clamp(2rem, 3.6vw, 2.9rem); font-weight: 400; letter-spacing: -0.04em; }
 .demo h2 { margin-top: 18px; }
 
 .sample {
-  margin: 0; padding: 24px; max-width: 640px; color: var(--text); font-size: 0.95rem;
+  margin: 0; padding: 24px; color: var(--text); font-size: 0.95rem;
   background: linear-gradient(160deg, rgb(255 255 255 / 0.06), rgb(255 255 255 / 0.01)), rgb(12 14 40 / 0.7);
   border: 1px solid var(--border-strong); border-radius: var(--r-card); box-shadow: var(--shadow), 0 0 80px -30px rgb(110 90 255 / 0.6);
   backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
@@ -327,8 +337,8 @@ img { max-width: 100%; }
 }
 
 /* ── Planes ───────────────────────────────────── */
-.plans { padding-bottom: 112px; }
-.plan-grid { margin-top: 32px; display: grid; gap: 14px; max-width: 780px; }
+.plans { margin-bottom: 96px; }
+.plan-grid { margin-top: 32px; display: grid; gap: 14px; }
 @media (min-width: 640px) { .plan-grid { grid-template-columns: 1fr 1fr; } }
 .plan {
   padding: 28px; border-radius: var(--r-card); background: var(--surface);
@@ -369,8 +379,8 @@ img { max-width: 100%; }
 .skeleton .short { width: 60%; }
 
 /* ── Resultados: panel con barra lateral ──────── */
-.results { padding: 16px 16px 96px; }
-.dash { max-width: 1240px; margin-inline: auto; display: grid; gap: 16px; }
+.results { padding: 16px var(--gutter) 96px; }
+.dash { display: grid; gap: 16px; }
 @media (min-width: 960px) { .dash { grid-template-columns: 240px 1fr; align-items: start; } }
 
 .dash-side {
