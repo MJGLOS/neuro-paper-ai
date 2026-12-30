@@ -79,15 +79,51 @@ function processFile(file) {
   };
   reader.onload = async (e) => {
     const base64 = e.target.result.split(',')[1];
-    await callAPI(base64);
+    await callAPI(base64, file.name);
   };
   reader.readAsDataURL(file);
 }
 
-// ── Función de análisis (Supabase) ─────────────────────────────
-// La clave anon es pública por diseño (va en el navegador); la de Anthropic vive solo en la función.
-const FUNCTION_URL = 'https://yfnszxyecqwsgncpswqi.supabase.co/functions/v1/analyze';
+// ── Supabase: sesión y función de análisis ─────────────────────
+// La clave anon es pública por diseño (va en el navegador); la de Anthropic vive solo en la función,
+// y la función exige una sesión de usuario.
+const SUPABASE_URL = 'https://yfnszxyecqwsgncpswqi.supabase.co';
+const FUNCTION_URL = SUPABASE_URL + '/functions/v1/analyze';
 const ANON_KEY     = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlmbnN6eHllY3F3c2duY3Bzd3FpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1ODk0MzEsImV4cCI6MjExNDE2NTQzMX0.jNZd6z4Y5-AX4JZSL6I24Gv0tDCbojkYZlfWkF07Rr8';
+
+const sb = supabase.createClient(SUPABASE_URL, ANON_KEY);
+let session = null;
+
+// Muestra el login o la zona de subida según haya sesión
+function showAuth() {
+  const signedIn = session !== null;
+  const busy = ['processingPanel', 'resultsPanel'].some((id) => document.getElementById(id).classList.contains('active'));
+  document.getElementById('loginWrap').style.display  = signedIn ? 'none' : 'block';
+  document.getElementById('uploadWrap').style.display = signedIn && !busy ? 'block' : 'none';
+  document.getElementById('userEmail').style.display  = signedIn ? '' : 'none';
+  document.getElementById('logoutBtn').style.display  = signedIn ? '' : 'none';
+  document.getElementById('userEmail').textContent    = signedIn ? session.user.email : '';
+}
+
+sb.auth.onAuthStateChange((_event, newSession) => {
+  session = newSession;
+  showAuth();
+});
+
+document.getElementById('loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById('loginBtn');
+  btn.disabled = true;
+  const { error } = await sb.auth.signInWithOtp({
+    email: document.getElementById('loginEmail').value.trim(),
+    options: { emailRedirectTo: location.origin + location.pathname },
+  });
+  btn.disabled = false;
+  if (error) console.error('signInWithOtp:', error);
+  showToast(error ? '⚠️ No pudimos enviar el enlace. Intenta en unos minutos' : '📧 Revisa tu correo y abre el enlace');
+});
+
+document.getElementById('logoutBtn').addEventListener('click', () => sb.auth.signOut());
 
 const ERRORS = {
   400: '⚠️ El archivo no parece un PDF válido',
@@ -95,13 +131,19 @@ const ERRORS = {
   422: '❌ No logramos un análisis confiable de este documento. Intenta de nuevo',
 };
 
-async function callAPI(base64PDF) {
+async function callAPI(base64PDF, fileName) {
   try {
     const response = await fetch(FUNCTION_URL, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${ANON_KEY}` },
-      body: JSON.stringify({ pdf: base64PDF }),
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session?.access_token}` },
+      body: JSON.stringify({ pdf: base64PDF, file_name: fileName }),
     });
+    if (response.status === 401) {
+      showToast('🔑 Tu sesión expiró. Entra de nuevo con tu correo');
+      await sb.auth.signOut();
+      resetApp();
+      return;
+    }
     if (!response.ok) {
       showToast(ERRORS[response.status] || '❌ El servicio de IA falló. Intenta en unos minutos');
       resetApp();
@@ -252,7 +294,6 @@ function switchTab(tabName) {
 
 // ── Reset ──────────────────────────────────────────────────────
 function resetApp() {
-  document.getElementById('uploadWrap').style.display       = 'block';
   document.getElementById('processingPanel').classList.remove('active');
   document.getElementById('resultsPanel').classList.remove('active');
   document.getElementById('fileInput').value                = '';
@@ -266,6 +307,7 @@ function resetApp() {
     el.querySelector('.ps-icon').textContent = '●';
   });
 
+  showAuth();
   switchTab('summary');
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }

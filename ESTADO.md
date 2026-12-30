@@ -1,6 +1,6 @@
 # Estado de NeuroPaper AI — dónde quedamos
 
-Última sesión: **2026-12-29** · PRs #1–#4 fusionados en `main`. Rama `tarea-4/frontend` con PR abierto (**no fusionar antes del login**: GitHub Pages publica `main`).
+Última sesión: **2026-12-29** · PRs #1–#4 fusionados. Ramas **locales sin subir** (apiladas): `tarea-4/frontend` → `tarea-5/esquema` → `tarea-6/login`.
 
 ## Hecho
 - Auditoría del repo y del sitio: `docs/AUDITORIA-2026-10-27.md`. El sitio publicado no funciona (`app.js` da 404, sin backend ni clave).
@@ -20,6 +20,9 @@
   - **Ojo:** la función todavía no pide login. Cualquiera con la clave anon puede gastar créditos; la clave aún no está publicada en ningún lado. Hay que poner el login (tarea 5) antes o junto con publicar el frontend con esa clave.
 - **Tarea 4 hecha (2026-12-29):** `app (1).js` → `app.js`; llama a la función (no a Anthropic), todo con `textContent`/`addEventListener`, páginas ("p. 4") en resumen, conceptos y explicaciones del quiz, sin la pestaña "Conexión con IA", mensajes para 400/413/422/502. La función ahora responde CORS solo a `http://localhost:8000` y `https://mjglos.github.io`. Probado en Chrome con Playwright (ResNet de punta a punta, quiz, 101 páginas, consola sin errores). Se cambió una línea del prompt (explicaciones sin letras de opción); evaluación repetida en `docs/evaluacion.md`.
   - El sitio de GitHub Pages (https://mjglos.github.io/neuro-paper-ai/) publica `main`: fusionar la tarea 4 publica la clave anon y deja la función abierta hasta el login (tarea 6).
+- **Tarea 5 hecha (2026-12-29):** `supabase/migrations/0001_init.sql` (profiles, analyses, trigger de perfil free, RLS) y `supabase/tests/rls.sql`, que pasa en local (y falla si se abre un hueco). **Falta aplicarla al proyecto remoto** (`supabase db push --remote`, lo corre el usuario).
+- **Tarea 6 en curso (2026-12-29):** login con enlace mágico (supabase-js 2.120.0 desde jsDelivr con hash SRI). La función exige sesión (la clave anon ya recibe 401, desplegada) y guarda el análisis con la service role vía REST (sin dependencias nuevas); responde `{ id, result }`. Falta: migración remota, URLs de Auth en el panel (Site URL `https://mjglos.github.io/neuro-paper-ai/`, redirect `http://localhost:8000/`) y probar con un correo real.
+  - El correo de Supabase por defecto solo envía a miembros de la organización y pocos por hora: para usuarios reales hace falta un SMTP propio (por ejemplo Resend) antes de publicar.
 
 ## Decisiones tomadas
 - **Backend en Supabase** (decidido el 2026-12-10; antes era Azure o AWS sin Supabase, y la fundadora no tiene Azure for Students activado).

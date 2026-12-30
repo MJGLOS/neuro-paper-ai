@@ -122,7 +122,7 @@ Cada tarea va en su propia rama y PR contra `main` (el repo es de la fundadora).
 **Descripción:** En el frontend, entrar con el correo (enlace mágico) y cerrar sesión. La función responde `401` sin sesión válida y, si el análisis es válido, lo inserta en `analyses` con `file_name`, `page_count`, `model` y tokens (sumados de todos los intentos), y responde `200 { id, result }`.
 
 **Criterios de aceptación:**
-- [ ] Sin sesión, la función responde `401` y el frontend pide entrar
+- [x] Sin sesión, la función responde `401` y el frontend pide entrar
 - [ ] Tras un análisis válido hay una fila nueva en `analyses` con los tokens reales
 - [ ] Un análisis inválido (`422`) o un fallo (`502`) no crea fila
 

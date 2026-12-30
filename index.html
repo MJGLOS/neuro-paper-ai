@@ -17,6 +17,8 @@
     <div class="logo-name">Neuro<em>Paper</em> AI</div>
   </div>
   <nav class="header-nav">
+    <span class="nav-user" id="userEmail" style="display:none"></span>
+    <button class="nav-chip" id="logoutBtn" style="display:none">Salir</button>
     <button class="nav-chip" onclick="scrollToPricing()">Precios</button>
     <button class="nav-chip primary" onclick="scrollToPricing()">⚡ Upgrade</button>
   </nav>
@@ -41,8 +43,19 @@
     </div>
   </section>
 
+  <!-- ── Login (enlace mágico) ── -->
+  <div class="upload-wrap" id="loginWrap" style="display:none">
+    <form class="upload-zone login-card" id="loginForm">
+      <span class="upload-emoji">✉️</span>
+      <div class="upload-title">Entra con tu correo</div>
+      <div class="upload-sub">Te enviamos un enlace para entrar, sin contraseña</div>
+      <input class="login-input" type="email" id="loginEmail" required placeholder="tu@correo.com" autocomplete="email" aria-label="Correo">
+      <button class="upload-btn" type="submit" id="loginBtn">Enviarme el enlace →</button>
+    </form>
+  </div>
+
   <!-- ── Upload ── -->
-  <div class="upload-wrap" id="uploadWrap">
+  <div class="upload-wrap" id="uploadWrap" style="display:none">
     <div class="upload-zone" id="uploadZone"
       ondragover="handleDragOver(event)"
       ondragleave="handleDragLeave()"
@@ -222,6 +235,8 @@
 <!-- Toast -->
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"
+  integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
 <script src="app.js"></script>
 </body>
 </html>
