@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>NeuroPaper AI · Entiende cualquier paper</title>
-  <meta name="description" content="Sube un PDF y recibe resumen, explicación sencilla, conceptos, quiz y preguntas de debate, cada dato con su página.">
+  <meta name="description" content="Sube un PDF y recibe resumen, explicación sencilla, conceptos, quiz y preguntas de debate, con la página donde aparece cada dato.">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#05060f">
   <link rel="icon" href="logo.svg" type="image/svg+xml">
@@ -49,7 +49,7 @@
       <div class="hero">
         <div class="hero-copy">
           <p class="badge"><span class="badge-dot" aria-hidden="true"></span>Para estudiantes que leen papers</p>
-          <h1 id="heroTitle">Entiende cualquier <em>paper</em>, con la página de cada dato.</h1>
+          <h1 id="heroTitle" lang="en">Beyond the Paper. <em>Into the Mind.</em></h1>
           <p class="lead">Sube un PDF y recibe un resumen, una explicación sencilla, conceptos, un quiz y preguntas para debatir.</p>
 
           <!-- Sin sesión: enlace mágico -->
@@ -79,14 +79,13 @@
         </div>
 
         <div class="hero-visual" aria-hidden="true">
-          <svg class="orbits" viewBox="0 0 600 600">
-            <g class="orbit orbit-1"><ellipse cx="300" cy="300" rx="285" ry="92"/></g>
-            <g class="orbit orbit-2"><ellipse cx="300" cy="300" rx="250" ry="70"/></g>
-          </svg>
-          <img class="hero-neuron" src="img/neuron-hero.webp" width="850" height="1160" alt="">
-          <span class="soma"></span>
-          <span class="spark spark-1"></span>
-          <span class="spark spark-2"></span>
+          <div class="brain-wrap">
+            <img class="hero-brain" src="img/brain.jpg" width="940" height="670" alt="">
+            <span class="fire" style="--x:59%;--y:30.6%"></span>
+            <span class="fire" style="--x:45.2%;--y:39.1%;--d:1.1s"></span>
+            <span class="fire" style="--x:35.1%;--y:37.3%;--d:2.3s"></span>
+            <span class="fire" style="--x:62.8%;--y:60.4%;--d:3.2s"></span>
+          </div>
         </div>
       </div>
 
@@ -135,7 +134,7 @@
   </section>
 
   <!-- ── Ejemplo real ── -->
-  <section class="demo wrap" id="features" aria-labelledby="demoTitle">
+  <section class="demo band" id="features" aria-labelledby="demoTitle">
     <div class="demo-copy">
       <h2 id="demoTitle">Así se ve un resultado <em>real</em>.</h2>
       <p class="lead">Este es el paper de ResNet. Cada afirmación trae su página, para que la compruebes en el PDF.</p>
@@ -159,7 +158,7 @@
   </section>
 
   <!-- ── Planes ── -->
-  <section class="plans wrap" id="planes" aria-labelledby="plansTitle">
+  <section class="plans band" id="planes" aria-labelledby="plansTitle">
     <h2 id="plansTitle">Planes</h2>
     <div class="plan-grid">
       <article class="plan">
@@ -218,7 +217,7 @@
       <div class="dash-main">
         <div class="dash-top">
           <div class="dash-hero">
-            <img class="dash-neuron" src="img/neuron-hero.webp" alt="" aria-hidden="true" width="850" height="1160">
+            <img class="dash-neuron" src="img/brain.jpg" alt="" aria-hidden="true" width="940" height="670">
             <p class="badge"><span class="badge-dot" aria-hidden="true"></span>Análisis de</p>
             <h2 id="resultsTitle"></h2>
             <p class="field-help">Cada dato trae su página del PDF.</p>
