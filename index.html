@@ -6,7 +6,7 @@
   <title>NeuroPaper AI · Entiende cualquier paper</title>
   <meta name="description" content="Sube un PDF y recibe resumen, explicación sencilla, conceptos, quiz y preguntas de debate, cada dato con su página.">
   <meta name="color-scheme" content="light dark">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230f766e'/><text x='16' y='22' font-family='Arial' font-weight='700' font-size='16' text-anchor='middle' fill='white'>N</text></svg>">
+  <link rel="icon" href="logo.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -20,7 +20,7 @@
 
 <header class="topbar">
   <div class="wrap topbar-inner">
-    <a class="brand" href="./" aria-label="NeuroPaper AI, inicio">Neuro<span>Paper</span></a>
+    <a class="brand" href="./" aria-label="NeuroPaper AI, inicio"><img src="logo.svg" alt="" width="32" height="32">Neuro<span>Paper</span></a>
     <nav class="topnav" aria-label="Principal">
       <a class="navlink" href="#planes">Planes</a>
       <span class="nav-user" id="userEmail" hidden></span>
@@ -34,9 +34,10 @@
 <main id="main">
 
   <!-- ── Inicio: el formulario es el protagonista ── -->
-  <section class="hero wrap" id="hero" aria-labelledby="heroTitle">
+  <section class="hero-band" id="hero" aria-labelledby="heroTitle">
+  <div class="hero wrap">
     <div class="hero-copy">
-      <h1 id="heroTitle">Entiende cualquier paper, con la página de cada dato.</h1>
+      <h1 id="heroTitle">Entiende <mark>cualquier paper</mark>, con la página de cada dato.</h1>
       <p class="lead">Sube un PDF y recibe un resumen, una explicación sencilla, conceptos, un quiz y preguntas para debatir.</p>
 
       <!-- Sin sesión: enlace mágico -->
@@ -77,6 +78,7 @@
       </div>
       <figcaption>Resultado real con el paper de ResNet</figcaption>
     </figure>
+  </div>
   </section>
 
   <!-- ── Qué recibes ── -->
@@ -178,7 +180,8 @@
 </main>
 
 <footer class="footer">
-  <div class="wrap">
+  <div class="wrap footer-inner">
+    <a class="brand brand-sm" href="./"><img src="logo.svg" alt="" width="24" height="24">Neuro<span>Paper</span></a>
     <p>Tu PDF se analiza con Claude, de Anthropic, y no se guarda. En tu cuenta solo queda el resultado.</p>
   </div>
 </footer>
