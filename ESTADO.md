@@ -32,7 +32,8 @@
   - Sin buscador, sin cifras inventadas, sin avatares falsos.
   - Falta: aprobación de la fundadora y un contacto real para pedir Pro ("Pronto publicamos cómo pedirlo").
 
-## Punto de pausa (2026-12-30)
+## Punto de pausa (2026-12-30, tarde)
+0. PR #6 (`tarea-6b/medir-y-cerebro`, base `rediseno`) abierto: cerebro de la referencia, título «Beyond the Paper. Into the Mind.», parallax en toda la app, secciones a todo el ancho, medir_funcion.sh con NP_TOKEN. Fusionar después del #5.
 1. Que la fundadora revise y fusione el PR de `rediseno` (tareas 4–6 + rediseño). Al fusionarlo, GitHub Pages publica el sitio nuevo; la clave anon ya no es un riesgo porque la función exige sesión.
 2. Terminar la tarea 6: entrar (cuando el correo de Supabase deje), analizar un paper y ver la fila en `analyses` con tokens reales; comprobar que 422/502 no guardan fila.
 3. ~~Actualizar `eval/medir_funcion.sh`~~ hecho (rama `tarea-6b/medir-y-cerebro`): usa `NP_TOKEN` (token de sesión). Misma rama: cerebro como imagen (`img/brain.jpg`, recortado de la referencia que eligió el usuario) en inicio y resultados, con destellos y "respiración" en CSS (se descartó el canvas `brain.js`); título «Beyond the Paper. Into the Mind.»; parallax en toda la app (puntero en :root, fondo de neuronas fijo, tarjetas a distinta profundidad).
