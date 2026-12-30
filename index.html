@@ -3,236 +3,186 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>NeuroPaper AI</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧠</text></svg>">
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <title>NeuroPaper AI · Entiende cualquier paper</title>
+  <meta name="description" content="Sube un PDF y recibe resumen, explicación sencilla, conceptos, quiz y preguntas de debate, cada dato con su página.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230f766e'/><text x='16' y='22' font-family='Arial' font-weight='700' font-size='16' text-anchor='middle' fill='white'>N</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css"
+    integrity="sha384-6p9AefaqUhEVheRlj1mpAkbngHXy9mbYMrIdcIt4Jlc9lOLIablJq3bBsLOjGwZ7" crossorigin="anonymous">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
-<!-- ── Header ── -->
-<header>
-  <div class="logo">
-    <div class="logo-icon">🧠</div>
-    <div class="logo-name">Neuro<em>Paper</em> AI</div>
+<a class="skip" href="#main">Saltar al contenido</a>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="./" aria-label="NeuroPaper AI, inicio">Neuro<span>Paper</span></a>
+    <nav class="topnav" aria-label="Principal">
+      <a class="navlink" href="#planes">Planes</a>
+      <span class="nav-user" id="userEmail" hidden></span>
+      <button class="btn btn-ghost btn-sm" id="logoutBtn" type="button" hidden>
+        <i class="ph ph-sign-out" aria-hidden="true"></i>Salir
+      </button>
+    </nav>
   </div>
-  <nav class="header-nav">
-    <span class="nav-user" id="userEmail" style="display:none"></span>
-    <button class="nav-chip" id="logoutBtn" style="display:none">Salir</button>
-    <button class="nav-chip" onclick="scrollToPricing()">Precios</button>
-    <button class="nav-chip primary" onclick="scrollToPricing()">⚡ Upgrade</button>
-  </nav>
 </header>
 
-<main>
+<main id="main">
 
-  <!-- ── Hero ── -->
-  <section class="hero">
-    <div class="hero-eyebrow">🔬 Neurociencia × Inteligencia Artificial</div>
-    <h1>Entiende cualquier paper<br>en <span class="highlight">segundos</span></h1>
-    <p class="hero-sub">
-      Sube tu PDF y obtén resumen, conceptos, quiz interactivo y más —
-      cada afirmación con la página del documento donde está.
-    </p>
-    <div class="chips-row">
-      <span class="chip chip-blue">📋 Resumen técnico</span>
-      <span class="chip chip-green">💡 Explicación simple</span>
-      <span class="chip chip-purple">🔑 Conceptos clave</span>
-      <span class="chip chip-orange">🧩 Quiz interactivo</span>
-      <span class="chip chip-pink">💬 Debate científico</span>
+  <!-- ── Inicio: el formulario es el protagonista ── -->
+  <section class="hero wrap" id="hero" aria-labelledby="heroTitle">
+    <div class="hero-copy">
+      <h1 id="heroTitle">Entiende cualquier paper, con la página de cada dato.</h1>
+      <p class="lead">Sube un PDF y recibe un resumen, una explicación sencilla, conceptos, un quiz y preguntas para debatir.</p>
+
+      <!-- Sin sesión: enlace mágico -->
+      <form class="action-card" id="loginWrap" hidden novalidate>
+        <label class="field-label" for="loginEmail">Tu correo</label>
+        <div class="field-row">
+          <input class="input" type="email" id="loginEmail" required placeholder="nombre@universidad.edu.co" autocomplete="email">
+          <button class="btn btn-primary" type="submit" id="loginBtn">Enviar enlace</button>
+        </div>
+        <p class="field-help">Te llega un enlace para entrar, sin contraseña.</p>
+      </form>
+
+      <!-- Con sesión: subir el PDF -->
+      <div class="action-card dropzone" id="uploadWrap" hidden>
+        <input type="file" id="fileInput" accept="application/pdf,.pdf" class="sr-only" aria-describedby="uploadHelp">
+        <label for="fileInput" class="dropzone-inner" id="uploadZone">
+          <i class="ph ph-file-pdf dropzone-icon" aria-hidden="true"></i>
+          <span class="dropzone-title">Arrastra tu PDF aquí o <u>elige un archivo</u></span>
+          <span class="field-help" id="uploadHelp">Hasta 10 MB y 100 páginas</span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Ejemplo real: resultado del paper de ResNet -->
+    <figure class="sample" aria-label="Ejemplo de resultado">
+      <div class="sample-head">
+        <i class="ph ph-file-text" aria-hidden="true"></i>
+        <span>Deep Residual Learning for Image Recognition</span>
+      </div>
+      <ol class="claims">
+        <li>Objetivo: abordar el problema de degradación, en el que redes más profundas obtienen mayor error de entrenamiento. <span class="page-ref">p. 1, 2</span></li>
+        <li>Método: las capas ajustan la función residual F(x) := H(x) − x y la salida se obtiene como F(x)+x mediante atajos de identidad. <span class="page-ref">p. 2, 3</span></li>
+      </ol>
+      <div class="sample-quiz">
+        <p class="sample-q">¿Qué función aprenden las capas apiladas en el marco propuesto?</p>
+        <span class="opt opt-correct"><i class="ph ph-check-circle" aria-hidden="true"></i>Un residuo F(x) := H(x) − x, sumado luego a x</span>
+        <span class="opt">La función original H(x) directamente</span>
+      </div>
+      <figcaption>Resultado real con el paper de ResNet</figcaption>
+    </figure>
+  </section>
+
+  <!-- ── Qué recibes ── -->
+  <section class="features wrap" id="features" aria-labelledby="featTitle">
+    <h2 id="featTitle">Cinco formas de leer el mismo paper</h2>
+    <div class="feat-grid">
+      <article class="feat feat-main">
+        <i class="ph ph-list-checks" aria-hidden="true"></i>
+        <h3>Resumen con páginas</h3>
+        <p>Objetivo, método, resultados y limitaciones. Cada afirmación dice en qué página del PDF está, para que la verifiques.</p>
+      </article>
+      <article class="feat">
+        <i class="ph ph-lightbulb" aria-hidden="true"></i>
+        <h3>Explicación sencilla</h3>
+        <p>Tres o cuatro frases con una analogía cotidiana.</p>
+      </article>
+      <article class="feat">
+        <i class="ph ph-books" aria-hidden="true"></i>
+        <h3>Conceptos clave</h3>
+        <p>De cinco a ocho términos, definidos según el documento.</p>
+      </article>
+      <article class="feat">
+        <i class="ph ph-exam" aria-hidden="true"></i>
+        <h3>Quiz</h3>
+        <p>Tres preguntas con la explicación de cada respuesta.</p>
+      </article>
+      <article class="feat">
+        <i class="ph ph-chats" aria-hidden="true"></i>
+        <h3>Debate</h3>
+        <p>Cinco preguntas sobre método, límites e implicaciones.</p>
+      </article>
     </div>
   </section>
 
-  <!-- ── Login (enlace mágico) ── -->
-  <div class="upload-wrap" id="loginWrap" style="display:none">
-    <form class="upload-zone login-card" id="loginForm">
-      <span class="upload-emoji">✉️</span>
-      <div class="upload-title">Entra con tu correo</div>
-      <div class="upload-sub">Te enviamos un enlace para entrar, sin contraseña</div>
-      <input class="login-input" type="email" id="loginEmail" required placeholder="tu@correo.com" autocomplete="email" aria-label="Correo">
-      <button class="upload-btn" type="submit" id="loginBtn">Enviarme el enlace →</button>
-    </form>
-  </div>
-
-  <!-- ── Upload ── -->
-  <div class="upload-wrap" id="uploadWrap" style="display:none">
-    <div class="upload-zone" id="uploadZone"
-      ondragover="handleDragOver(event)"
-      ondragleave="handleDragLeave()"
-      ondrop="handleDrop(event)"
-      onclick="document.getElementById('fileInput').click()">
-      <span class="upload-emoji">📄</span>
-      <div class="upload-title">Arrastra tu paper aquí</div>
-      <div class="upload-sub">Formato PDF · Máximo 10 MB y 100 páginas</div>
-      <button class="upload-btn"
-        onclick="event.stopPropagation(); document.getElementById('fileInput').click()">
-        Seleccionar archivo →
-      </button>
-    </div>
-    <input type="file" id="fileInput" accept=".pdf" onchange="handleFileSelect(event)">
-  </div>
-
-  <!-- ── Processing ── -->
-  <div class="processing-panel" id="processingPanel">
-    <span class="brain-spin">🧠</span>
-    <div class="processing-title">Analizando paper…</div>
-    <div class="processing-sub">La IA está leyendo tu documento</div>
-    <div class="prog-wrap">
-      <div class="prog-fill" id="progFill"></div>
-    </div>
-    <div class="proc-steps">
-      <div class="proc-step active" id="ps1"><div class="ps-icon">●</div>Extrayendo texto del PDF</div>
-      <div class="proc-step"        id="ps2"><div class="ps-icon">●</div>Generando resumen técnico</div>
-      <div class="proc-step"        id="ps3"><div class="ps-icon">●</div>Identificando conceptos clave</div>
-      <div class="proc-step"        id="ps4"><div class="ps-icon">●</div>Creando quiz interactivo</div>
-      <div class="proc-step"        id="ps5"><div class="ps-icon">●</div>Finalizando análisis</div>
-    </div>
-  </div>
-
-  <!-- ── Results ── -->
-  <div class="results-panel" id="resultsPanel">
-
-    <!-- Top bar -->
-    <div class="results-topbar">
-      <div class="results-info">
-        <div class="paper-pill">📄 <span id="paperName"></span></div>
-        <div class="score-pill" id="scorePill">🏆 <span id="scoreText">0/0</span></div>
-      </div>
-      <button class="new-btn" onclick="resetApp()">↩ Nuevo paper</button>
-    </div>
-
-    <!-- Tab bar -->
-    <div class="tabs-bar" role="tablist">
-      <button class="tab-btn active" data-tab="summary"  onclick="switchTab('summary')"  role="tab">📋 Resumen</button>
-      <button class="tab-btn"        data-tab="simple"   onclick="switchTab('simple')"   role="tab">💡 Simple</button>
-      <button class="tab-btn"        data-tab="concepts" onclick="switchTab('concepts')" role="tab">🔑 Conceptos</button>
-      <button class="tab-btn"        data-tab="quiz"     onclick="switchTab('quiz')"     role="tab">🧩 Quiz</button>
-      <button class="tab-btn"        data-tab="debate"   onclick="switchTab('debate')"   role="tab">💬 Debate</button>
-    </div>
-
-    <!-- Resumen -->
-    <div class="tab-panel active" id="tab-summary" role="tabpanel">
-      <div class="content-card">
-        <div class="card-eyebrow">
-          <div class="c-icon ci-blue">📋</div>
-          <span class="card-title ct-blue">Resumen Técnico</span>
-        </div>
-        <div class="card-body" id="summaryText"></div>
-      </div>
-    </div>
-
-    <!-- Simple -->
-    <div class="tab-panel" id="tab-simple" role="tabpanel">
-      <div class="content-card">
-        <div class="card-eyebrow">
-          <div class="c-icon ci-green">💡</div>
-          <span class="card-title ct-green">Explicación Simple</span>
-        </div>
-        <div class="card-body" id="simpleText"></div>
-      </div>
-    </div>
-
-    <!-- Conceptos -->
-    <div class="tab-panel" id="tab-concepts" role="tabpanel">
-      <div class="content-card">
-        <div class="card-eyebrow">
-          <div class="c-icon ci-purple">🔑</div>
-          <span class="card-title ct-purple">Conceptos Clave</span>
-        </div>
-        <div class="concepts-cloud" id="conceptsCloud"></div>
-      </div>
-    </div>
-
-    <!-- Quiz -->
-    <div class="tab-panel" id="tab-quiz" role="tabpanel">
-      <div class="content-card">
-        <div class="quiz-topbar">
-          <div style="display:flex; align-items:center; gap:0.5rem;">
-            <div class="c-icon ci-orange">🧩</div>
-            <span class="card-title ct-orange">Quiz de Comprensión</span>
-          </div>
-          <div class="quiz-score-badge">🏆 <span id="quizScore">0 / 0</span></div>
-        </div>
-        <div class="quiz-list" id="quizList"></div>
-      </div>
-    </div>
-
-    <!-- Debate -->
-    <div class="tab-panel" id="tab-debate" role="tabpanel">
-      <div class="content-card">
-        <div class="card-eyebrow">
-          <div class="c-icon ci-pink">💬</div>
-          <span class="card-title ct-pink">Preguntas para Debate Científico</span>
-        </div>
-        <div class="debate-list" id="debateList"></div>
-      </div>
-    </div>
-
-  </div><!-- /results-panel -->
-
-  <!-- ── Pricing ── -->
-  <section class="pricing-section" id="pricingSection">
-    <div class="section-header">
-      <div class="section-eyebrow">✦ Planes de acceso</div>
-      <div class="section-title">Elige tu plan</div>
-    </div>
-    <div class="pricing-grid">
-
-      <!-- Free -->
-      <div class="price-card">
-        <div class="plan-name">Gratuito</div>
-        <div class="plan-price">$0</div>
-        <div class="plan-period">para siempre</div>
-        <ul class="plan-features">
-          <li>3 papers por mes</li>
-          <li>Resumen básico</li>
-          <li>5 conceptos clave</li>
-          <li>Quiz de 3 preguntas</li>
+  <!-- ── Planes ── -->
+  <section class="plans wrap" id="planes" aria-labelledby="plansTitle">
+    <h2 id="plansTitle">Planes</h2>
+    <div class="plan-grid">
+      <article class="plan">
+        <h3>Gratis</h3>
+        <p class="plan-price">$0</p>
+        <ul class="plan-list">
+          <li><i class="ph ph-check" aria-hidden="true"></i>3 análisis al mes</li>
+          <li><i class="ph ph-check" aria-hidden="true"></i>Las cinco secciones, con páginas</li>
         </ul>
-        <button class="plan-cta cta-outline">Continuar gratis</button>
-      </div>
-
-      <!-- Pro -->
-      <div class="price-card featured">
-        <div class="popular-tag">MÁS POPULAR</div>
-        <div class="plan-name">Pro</div>
-        <div class="plan-price" style="color:var(--blue)">$12</div>
-        <div class="plan-period">/ mes · facturado anual</div>
-        <ul class="plan-features">
-          <li>Papers ilimitados</li>
-          <li>Análisis completo 6 secciones</li>
-          <li>Exportar a PDF / Notion</li>
-          <li>Historial de papers</li>
-          <li>Quiz con explicaciones</li>
-          <li>Comparar papers</li>
+        <a class="btn btn-primary" href="#hero" id="startBtn">Empezar gratis</a>
+      </article>
+      <article class="plan plan-pro">
+        <h3>Pro</h3>
+        <p class="plan-price">Acceso anticipado</p>
+        <ul class="plan-list">
+          <li><i class="ph ph-check" aria-hidden="true"></i>Análisis ilimitados</li>
+          <li><i class="ph ph-check" aria-hidden="true"></i>Activación manual por la fundadora</li>
         </ul>
-        <button class="plan-cta cta-filled">Comenzar Pro →</button>
-      </div>
-
-      <!-- Institution -->
-      <div class="price-card">
-        <div class="plan-name">Institución</div>
-        <div class="plan-price" style="color:var(--purple)">$49</div>
-        <div class="plan-period">/ mes · hasta 20 usuarios</div>
-        <ul class="plan-features">
-          <li>Todo lo de Pro</li>
-          <li>Dashboard grupal</li>
-          <li>Acceso a API</li>
-          <li>Papers compartidos</li>
-          <li>Soporte prioritario</li>
-        </ul>
-        <button class="plan-cta cta-outline"
-          style="border-color:rgba(139,92,246,0.25); color:var(--purple)">
-          Contactar →
-        </button>
-      </div>
-
+        <p class="field-help">Pronto publicamos cómo pedirlo.</p>
+      </article>
     </div>
+  </section>
+
+  <!-- ── Analizando ── -->
+  <section class="processing wrap" id="processingPanel" aria-live="polite" aria-busy="true" hidden>
+    <p class="proc-file"><i class="ph ph-file-pdf" aria-hidden="true"></i><span id="paperName"></span></p>
+    <h2>Leyendo tu paper</h2>
+    <p class="field-help">Suele tardar entre 10 y 20 segundos.</p>
+    <div class="bar" aria-hidden="true"><div class="bar-fill" id="progFill"></div></div>
+    <div class="skeleton" aria-hidden="true">
+      <span></span><span></span><span></span><span class="short"></span>
+    </div>
+  </section>
+
+  <!-- ── Resultados ── -->
+  <section class="results wrap" id="resultsPanel" aria-labelledby="resultsTitle" hidden>
+    <div class="results-head">
+      <div>
+        <p class="field-help">Análisis de</p>
+        <h2 id="resultsTitle"></h2>
+      </div>
+      <div class="results-actions">
+        <span class="score" id="scorePill" hidden><i class="ph ph-trophy" aria-hidden="true"></i><span id="scoreText">0 / 0</span></span>
+        <button class="btn btn-ghost" id="newBtn" type="button"><i class="ph ph-arrow-counter-clockwise" aria-hidden="true"></i>Otro paper</button>
+      </div>
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="Secciones del análisis">
+      <button class="tab" role="tab" data-tab="summary" id="t-summary" aria-controls="tab-summary" aria-selected="true">Resumen</button>
+      <button class="tab" role="tab" data-tab="simple" id="t-simple" aria-controls="tab-simple" aria-selected="false" tabindex="-1">Sencillo</button>
+      <button class="tab" role="tab" data-tab="concepts" id="t-concepts" aria-controls="tab-concepts" aria-selected="false" tabindex="-1">Conceptos</button>
+      <button class="tab" role="tab" data-tab="quiz" id="t-quiz" aria-controls="tab-quiz" aria-selected="false" tabindex="-1">Quiz <span class="tab-count" id="quizScore"></span></button>
+      <button class="tab" role="tab" data-tab="debate" id="t-debate" aria-controls="tab-debate" aria-selected="false" tabindex="-1">Debate</button>
+    </div>
+
+    <div class="panel" role="tabpanel" id="tab-summary" aria-labelledby="t-summary" tabindex="0"><div id="summaryText"></div></div>
+    <div class="panel" role="tabpanel" id="tab-simple" aria-labelledby="t-simple" tabindex="0" hidden><p class="simple" id="simpleText"></p></div>
+    <div class="panel" role="tabpanel" id="tab-concepts" aria-labelledby="t-concepts" tabindex="0" hidden><dl class="concepts" id="conceptsCloud"></dl></div>
+    <div class="panel" role="tabpanel" id="tab-quiz" aria-labelledby="t-quiz" tabindex="0" hidden><div class="quiz" id="quizList"></div></div>
+    <div class="panel" role="tabpanel" id="tab-debate" aria-labelledby="t-debate" tabindex="0" hidden><ol class="debate" id="debateList"></ol></div>
   </section>
 
 </main>
 
-<!-- Toast -->
+<footer class="footer">
+  <div class="wrap">
+    <p>Tu PDF se analiza con Claude, de Anthropic, y no se guarda. En tu cuenta solo queda el resultado.</p>
+  </div>
+</footer>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"

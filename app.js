@@ -1,116 +1,83 @@
-/* ═══════════════════════════════════════════
-   NeuroPaper AI — app.js
-   ═══════════════════════════════════════════ */
+/* NeuroPaper AI: interfaz.
+   Vistas: inicio (login o subida) → analizando → resultados. Todo el texto del modelo se pinta con
+   textContent, nunca como HTML. */
 
 'use strict';
 
-// ── State ──────────────────────────────────────────────────────
-const MAX_BYTES = 10 * 1024 * 1024; // la función también rechaza más de 100 páginas
-let quizScore    = 0;
-let quizAnswered = 0;
-let quizTotal    = 0;
-
-// ── Drag & Drop ────────────────────────────────────────────────
-function handleDragOver(e) {
-  e.preventDefault();
-  document.getElementById('uploadZone').classList.add('drag-over');
-}
-
-function handleDragLeave() {
-  document.getElementById('uploadZone').classList.remove('drag-over');
-}
-
-function handleDrop(e) {
-  e.preventDefault();
-  document.getElementById('uploadZone').classList.remove('drag-over');
-  const file = e.dataTransfer.files[0];
-  if (file && file.type === 'application/pdf') {
-    processFile(file);
-  } else {
-    showToast('⚠️ Por favor sube un archivo PDF');
-  }
-}
-
-function handleFileSelect(e) {
-  const file = e.target.files[0];
-  if (file) processFile(file);
-}
-
-// ── File Processing ────────────────────────────────────────────
-function processFile(file) {
-  if (file.size > MAX_BYTES) {
-    showToast('⚠️ El archivo supera los 10 MB');
-    return;
-  }
-
-  // Show processing, hide upload
-  document.getElementById('uploadWrap').style.display = 'none';
-  document.getElementById('processingPanel').classList.add('active');
-  document.getElementById('paperName').textContent = file.name;
-
-  // Animate progress steps
-  const stepIds  = ['ps1', 'ps2', 'ps3', 'ps4', 'ps5'];
-  const progPcts = [15, 35, 55, 75, 92];
-  let stepIndex  = 0;
-
-  const tick = setInterval(() => {
-    // Mark previous step as done
-    if (stepIndex > 0) {
-      const prev = document.getElementById(stepIds[stepIndex - 1]);
-      prev.className = 'proc-step done';
-      prev.querySelector('.ps-icon').textContent = '✓';
-    }
-    // Activate next step
-    if (stepIndex < stepIds.length) {
-      document.getElementById(stepIds[stepIndex]).className = 'proc-step active';
-      document.getElementById('progFill').style.width = progPcts[stepIndex] + '%';
-      stepIndex++;
-    } else {
-      clearInterval(tick);
-    }
-  }, 650);
-
-  // Read file and call API
-  const reader = new FileReader();
-  reader.onerror = () => {
-    clearInterval(tick);
-    showToast('❌ Error al leer el archivo');
-    resetApp();
-  };
-  reader.onload = async (e) => {
-    const base64 = e.target.result.split(',')[1];
-    await callAPI(base64, file.name);
-  };
-  reader.readAsDataURL(file);
-}
-
-// ── Supabase: sesión y función de análisis ─────────────────────
+// ── Configuración ──────────────────────────────────────────────
 // La clave anon es pública por diseño (va en el navegador); la de Anthropic vive solo en la función,
 // y la función exige una sesión de usuario.
 const SUPABASE_URL = 'https://yfnszxyecqwsgncpswqi.supabase.co';
 const FUNCTION_URL = SUPABASE_URL + '/functions/v1/analyze';
 const ANON_KEY     = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlmbnN6eHllY3F3c2duY3Bzd3FpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1ODk0MzEsImV4cCI6MjExNDE2NTQzMX0.jNZd6z4Y5-AX4JZSL6I24Gv0tDCbojkYZlfWkF07Rr8';
+const MAX_BYTES    = 10 * 1024 * 1024; // la función también rechaza más de 100 páginas
 
-// Si el enlace mágico falla (vencido o ya usado), Supabase vuelve con el error en el # de la URL
+const ERRORS = {
+  400: 'El archivo no parece un PDF válido.',
+  413: 'El PDF supera los 10 MB o las 100 páginas.',
+  422: 'No logramos un análisis confiable de este documento. Intenta de nuevo.',
+};
+
+const $ = (id) => document.getElementById(id);
+
+// ── Utilidades ─────────────────────────────────────────────────
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function icon(name) {
+  const i = el('i', `ph ph-${name}`);
+  i.setAttribute('aria-hidden', 'true');
+  return i;
+}
+
+function pageRef(pages) {
+  return el('span', 'page-ref', `p. ${pages.join(', ')}`);
+}
+
+let toastTimer;
+function showToast(message, ms = 3500) {
+  const toast = $('toast');
+  toast.textContent = message;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), ms);
+}
+
+// ── Vistas ─────────────────────────────────────────────────────
+let view = 'landing';
+
+function setView(next) {
+  view = next;
+  for (const id of ['hero', 'features', 'planes']) $(id).hidden = next !== 'landing';
+  $('processingPanel').hidden = next !== 'processing';
+  $('resultsPanel').hidden    = next !== 'results';
+  showAuth();
+  window.scrollTo({ top: 0 });
+}
+
+// ── Sesión (enlace mágico) ─────────────────────────────────────
+// Si el enlace falla (vencido o ya usado), Supabase vuelve con el error en el # de la URL
 const authError = new URLSearchParams(location.hash.slice(1)).get('error_description');
 if (authError) {
   console.error('auth:', location.hash);
-  showToast(`⚠️ El enlace no funcionó (${authError}). Pide uno nuevo`, 10000);
+  showToast(`El enlace no funcionó (${authError}). Pide uno nuevo.`, 10000);
   history.replaceState(null, '', location.pathname);
 }
 
 const sb = supabase.createClient(SUPABASE_URL, ANON_KEY);
 let session = null;
 
-// Muestra el login o la zona de subida según haya sesión
 function showAuth() {
   const signedIn = session !== null;
-  const busy = ['processingPanel', 'resultsPanel'].some((id) => document.getElementById(id).classList.contains('active'));
-  document.getElementById('loginWrap').style.display  = signedIn ? 'none' : 'block';
-  document.getElementById('uploadWrap').style.display = signedIn && !busy ? 'block' : 'none';
-  document.getElementById('userEmail').style.display  = signedIn ? '' : 'none';
-  document.getElementById('logoutBtn').style.display  = signedIn ? '' : 'none';
-  document.getElementById('userEmail').textContent    = signedIn ? session.user.email : '';
+  $('loginWrap').hidden  = signedIn;
+  $('uploadWrap').hidden = !signedIn;
+  $('userEmail').hidden  = !signedIn;
+  $('logoutBtn').hidden  = !signedIn;
+  $('userEmail').textContent = signedIn ? session.user.email : '';
 }
 
 sb.auth.onAuthStateChange((_event, newSession) => {
@@ -118,27 +85,73 @@ sb.auth.onAuthStateChange((_event, newSession) => {
   showAuth();
 });
 
-document.getElementById('loginForm').addEventListener('submit', async (e) => {
+$('loginWrap').addEventListener('submit', async (e) => {
   e.preventDefault();
-  const btn = document.getElementById('loginBtn');
-  btn.disabled = true;
+  const email = $('loginEmail');
+  if (!email.checkValidity()) {
+    showToast('Escribe un correo válido.');
+    email.focus();
+    return;
+  }
+  $('loginBtn').disabled = true;
   const { error } = await sb.auth.signInWithOtp({
-    email: document.getElementById('loginEmail').value.trim(),
+    email: email.value.trim(),
     options: { emailRedirectTo: location.origin + location.pathname },
   });
-  btn.disabled = false;
+  $('loginBtn').disabled = false;
   if (error) console.error('signInWithOtp:', error);
-  showToast(error ? '⚠️ No pudimos enviar el enlace. Intenta en unos minutos' : '📧 Revisa tu correo y abre el enlace');
+  showToast(error ? 'No pudimos enviar el enlace. Intenta en unos minutos.' : 'Listo. Revisa tu correo y abre el enlace.', 6000);
 });
 
-document.getElementById('logoutBtn').addEventListener('click', () => sb.auth.signOut());
+$('logoutBtn').addEventListener('click', () => {
+  sb.auth.signOut();
+  setView('landing');
+});
 
-const ERRORS = {
-  400: '⚠️ El archivo no parece un PDF válido',
-  413: '⚠️ El PDF supera los 10 MB o las 100 páginas',
-  422: '❌ No logramos un análisis confiable de este documento. Intenta de nuevo',
-};
+// "Planes" vive en el inicio: volver a él si estamos en otra vista
+document.querySelector('.navlink').addEventListener('click', () => { if (view !== 'landing') setView('landing'); });
 
+$('startBtn').addEventListener('click', () => {
+  setTimeout(() => (session ? $('fileInput') : $('loginEmail')).focus({ preventScroll: true }), 400);
+});
+
+// ── Subida ─────────────────────────────────────────────────────
+$('fileInput').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (file) processFile(file);
+});
+
+const dropzone = $('uploadWrap');
+dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('drag-over'); });
+dropzone.addEventListener('dragleave', () => dropzone.classList.remove('drag-over'));
+dropzone.addEventListener('drop', (e) => {
+  e.preventDefault();
+  dropzone.classList.remove('drag-over');
+  processFile(e.dataTransfer.files[0]);
+});
+
+function processFile(file) {
+  if (!file || file.type !== 'application/pdf') {
+    showToast('Sube un archivo PDF.');
+    return;
+  }
+  if (file.size > MAX_BYTES) {
+    showToast('El archivo supera los 10 MB.');
+    return;
+  }
+  $('paperName').textContent = file.name;
+  setView('processing');
+
+  const reader = new FileReader();
+  reader.onerror = () => {
+    showToast('No pudimos leer el archivo.');
+    setView('landing');
+  };
+  reader.onload = () => callAPI(reader.result.split(',')[1], file.name);
+  reader.readAsDataURL(file);
+}
+
+// ── Función de análisis ────────────────────────────────────────
 async function callAPI(base64PDF, fileName) {
   try {
     const response = await fetch(FUNCTION_URL, {
@@ -147,188 +160,150 @@ async function callAPI(base64PDF, fileName) {
       body: JSON.stringify({ pdf: base64PDF, file_name: fileName }),
     });
     if (response.status === 401) {
-      showToast('🔑 Tu sesión expiró. Entra de nuevo con tu correo');
+      showToast('Tu sesión expiró. Entra de nuevo con tu correo.');
       await sb.auth.signOut();
-      resetApp();
+      setView('landing');
       return;
     }
     if (!response.ok) {
-      showToast(ERRORS[response.status] || '❌ El servicio de IA falló. Intenta en unos minutos');
-      resetApp();
+      showToast(ERRORS[response.status] || 'El servicio de IA falló. Intenta en unos minutos.', 6000);
+      setView('landing');
       return;
     }
-    renderResults((await response.json()).result);
+    renderResults((await response.json()).result, fileName);
   } catch (err) {
-    console.error('callAPI error:', err);
-    showToast('❌ No hay conexión con el servicio. Intenta de nuevo');
-    resetApp();
+    console.error('callAPI:', err);
+    showToast('No hay conexión con el servicio. Intenta de nuevo.');
+    setView('landing');
   }
 }
 
-// ── Render Results ─────────────────────────────────────────────
-// Todo con textContent: el texto del modelo nunca se interpreta como HTML.
-function el(tag, className, text) {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (text !== undefined) node.textContent = text;
-  return node;
-}
+// ── Resultados ─────────────────────────────────────────────────
+let quizScore = 0;
+let quizAnswered = 0;
+let quizTotal = 0;
 
-function pageRef(pages) {
-  return el('span', 'page-ref', `p. ${pages.join(', ')}`);
-}
+function renderResults(data, fileName) {
+  $('resultsTitle').textContent = fileName;
 
-function renderResults(data) {
-  // Complete the progress bar
-  document.getElementById('progFill').style.width = '100%';
+  // Resumen: cada afirmación con sus páginas
+  const claims = el('ol', 'claims');
+  data.summary.forEach((claim) => {
+    const li = el('li', '', claim.text + ' ');
+    li.appendChild(pageRef(claim.pages));
+    claims.appendChild(li);
+  });
+  $('summaryText').replaceChildren(claims);
 
-  setTimeout(() => {
-    document.getElementById('processingPanel').classList.remove('active');
-    document.getElementById('resultsPanel').classList.add('active');
+  $('simpleText').textContent = data.simple;
 
-    // -- Resumen: cada afirmación con sus páginas
-    const list = el('ul', 'claim-list');
-    data.summary.forEach((claim) => {
-      const li = el('li', '', claim.text + ' ');
-      li.appendChild(pageRef(claim.pages));
-      list.appendChild(li);
+  $('conceptsCloud').replaceChildren(...data.concepts.map((c) => {
+    const item = el('div', 'concept');
+    const dd = el('dd', '', c.definition + ' ');
+    dd.appendChild(pageRef(c.pages));
+    item.append(el('dt', '', c.term), dd);
+    return item;
+  }));
+
+  // Quiz (las opciones ya vienen barajadas desde la función)
+  quizScore = 0;
+  quizAnswered = 0;
+  quizTotal = data.quiz.length;
+  $('quizList').replaceChildren(...data.quiz.map((q, qi) => {
+    const item = el('div', 'q');
+    const text = el('p', 'q-text');
+    text.append(el('span', 'q-num', `${qi + 1}.`), q.question);
+
+    const opts = el('div', 'q-opts');
+    opts.setAttribute('role', 'group');
+    opts.setAttribute('aria-label', `Opciones de la pregunta ${qi + 1}`);
+    const fb = el('div', 'q-fb');
+    fb.hidden = true;
+    fb.setAttribute('aria-live', 'polite');
+    const explanation = `${q.explanation} (p. ${q.pages.join(', ')})`;
+
+    const buttons = q.options.map((opt, oi) => {
+      const btn = el('button', 'q-opt');
+      btn.type = 'button';
+      btn.append(el('span', 'q-letter', 'ABCD'[oi]), el('span', '', opt));
+      btn.addEventListener('click', () => pickAnswer(buttons, fb, oi, q.correct, explanation));
+      return btn;
     });
-    document.getElementById('summaryText').replaceChildren(list);
+    opts.append(...buttons);
+    item.append(text, opts, fb);
+    return item;
+  }));
+  refreshScore();
 
-    document.getElementById('simpleText').textContent = data.simple;
+  // Debate, con botón para copiar cada pregunta
+  $('debateList').replaceChildren(...data.debate.map((question) => {
+    const li = el('li');
+    const copy = el('button', 'copy-btn');
+    copy.type = 'button';
+    copy.setAttribute('aria-label', 'Copiar pregunta');
+    copy.appendChild(icon('copy'));
+    copy.addEventListener('click', () => {
+      navigator.clipboard.writeText(question)
+        .then(() => showToast('Pregunta copiada.'))
+        .catch(() => showToast('No se pudo copiar.'));
+    });
+    li.append(el('span', '', question), copy);
+    return li;
+  }));
 
-    // -- Conceptos
-    const cloud = document.getElementById('conceptsCloud');
-    cloud.replaceChildren(...data.concepts.map((c, i) => {
-      const row = el('div', 'concept-row');
-      row.style.animationDelay = (i * 0.06) + 's';
-      row.append(el('span', 'concept-item', c.term), el('span', 'concept-def', c.definition + ' '), pageRef(c.pages));
-      return row;
-    }));
-
-    // -- Quiz
-    quizScore    = 0;
-    quizAnswered = 0;
-    quizTotal    = data.quiz.length;
-
-    document.getElementById('quizList').replaceChildren(...data.quiz.map((q, qi) => {
-      const item = el('div', 'quiz-item');
-      const text = el('div', 'quiz-q-text');
-      text.append(el('span', 'q-num', `Q${qi + 1}`), ' ' + q.question);
-
-      const opts = el('div', 'quiz-opts');
-      opts.id = `qo-${qi}`;
-      const explanation = `${q.explanation} (p. ${q.pages.join(', ')})`;
-      q.options.forEach((opt, oi) => {
-        const btn = el('button', 'quiz-opt', `${'ABCD'[oi]}) ${opt}`);
-        btn.addEventListener('click', () => pickAnswer(qi, oi, q.correct, explanation));
-        opts.appendChild(btn);
-      });
-
-      const fb = el('div', 'quiz-fb');
-      fb.id = `qf-${qi}`;
-      item.append(text, opts, fb);
-      return item;
-    }));
-
-    refreshScore();
-
-    // -- Debate
-    document.getElementById('debateList').replaceChildren(...data.debate.map((question, i) => {
-      const item = el('div', 'debate-item');
-      const body = el('div');
-      body.append(el('div', 'debate-text', question), el('div', 'debate-hint', 'Clic para copiar'));
-      item.append(el('div', 'debate-badge', String(i + 1)), body);
-      item.addEventListener('click', () => {
-        navigator.clipboard.writeText(question)
-          .then(() => showToast('📋 Pregunta copiada'))
-          .catch(() => showToast('⚠️ No se pudo copiar'));
-      });
-      return item;
-    }));
-
-    // Scroll & notify
-    document.getElementById('resultsPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    showToast('✅ ¡Análisis completado!');
-
-  }, 400);
+  selectTab('summary');
+  setView('results');
 }
 
-// ── Quiz ───────────────────────────────────────────────────────
-function pickAnswer(questionIndex, selectedIndex, correctIndex, explanation) {
-  const opts = document.querySelectorAll(`#qo-${questionIndex} .quiz-opt`);
-  const fb   = document.getElementById(`qf-${questionIndex}`);
+function pickAnswer(buttons, fb, selected, correct, explanation) {
+  buttons.forEach((b) => { b.disabled = true; });
+  const mark = (btn, cls, iconName, label) => {
+    btn.classList.add(cls);
+    btn.querySelector('.q-letter').replaceChildren(icon(iconName), el('span', 'sr-only', label));
+  };
+  mark(buttons[correct], 'correct', 'check-circle', 'Correcta: ');
+  const ok = selected === correct;
+  if (!ok) mark(buttons[selected], 'wrong', 'x-circle', 'Tu respuesta: ');
+  fb.replaceChildren(icon(ok ? 'check-circle' : 'info'), el('span', '', (ok ? 'Correcto. ' : 'No era esa. ') + explanation));
+  fb.className = 'q-fb ' + (ok ? 'ok' : 'bad');
+  fb.hidden = false;
 
-  // Disable all options
-  opts.forEach(opt => { opt.disabled = true; });
-
-  // Mark correct / wrong
-  opts[correctIndex].classList.add('correct');
-  if (selectedIndex !== correctIndex) {
-    opts[selectedIndex].classList.add('wrong');
-  }
-
-  const isCorrect = selectedIndex === correctIndex;
-
-  // Show feedback
-  fb.textContent = isCorrect
-    ? `✓ ¡Correcto! ${explanation}`
-    : `✗ Incorrecto. ${explanation}`;
-  fb.className = 'quiz-fb ' + (isCorrect ? 'ok' : 'bad');
-
-  if (isCorrect) quizScore++;
+  if (ok) quizScore++;
   quizAnswered++;
   refreshScore();
 }
 
 function refreshScore() {
-  const display = `${quizScore} / ${quizAnswered > 0 ? quizAnswered : quizTotal}`;
-  document.getElementById('quizScore').textContent  = display;
-  document.getElementById('scoreText').textContent  = display;
+  const text = `${quizScore}/${quizAnswered || quizTotal}`;
+  $('scoreText').textContent = text;
+  $('quizScore').textContent = quizAnswered ? text : '';
+  $('scorePill').hidden = quizAnswered === 0;
+}
 
-  if (quizAnswered > 0) {
-    document.getElementById('scorePill').classList.add('visible');
+// ── Pestañas (con flechas del teclado) ─────────────────────────
+const tabs = [...document.querySelectorAll('.tab')];
+
+function selectTab(name, focus = false) {
+  for (const tab of tabs) {
+    const on = tab.dataset.tab === name;
+    tab.setAttribute('aria-selected', String(on));
+    tab.tabIndex = on ? 0 : -1;
+    $(`tab-${tab.dataset.tab}`).hidden = !on;
+    if (on && focus) tab.focus();
   }
 }
 
-// ── Tabs ───────────────────────────────────────────────────────
-function switchTab(tabName) {
-  document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
-  document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.remove('active'));
-
-  document.querySelector(`.tab-btn[data-tab="${tabName}"]`).classList.add('active');
-  document.getElementById(`tab-${tabName}`).classList.add('active');
-}
-
-// ── Reset ──────────────────────────────────────────────────────
-function resetApp() {
-  document.getElementById('processingPanel').classList.remove('active');
-  document.getElementById('resultsPanel').classList.remove('active');
-  document.getElementById('fileInput').value                = '';
-  document.getElementById('progFill').style.width           = '0%';
-  document.getElementById('scorePill').classList.remove('visible');
-
-  // Reset step indicators
-  ['ps1', 'ps2', 'ps3', 'ps4', 'ps5'].forEach((id, i) => {
-    const el = document.getElementById(id);
-    el.className = i === 0 ? 'proc-step active' : 'proc-step';
-    el.querySelector('.ps-icon').textContent = '●';
+tabs.forEach((tab, i) => {
+  tab.addEventListener('click', () => selectTab(tab.dataset.tab));
+  tab.addEventListener('keydown', (e) => {
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (step) selectTab(tabs[(i + step + tabs.length) % tabs.length].dataset.tab, true);
+    if (e.key === 'Home') selectTab(tabs[0].dataset.tab, true);
+    if (e.key === 'End') selectTab(tabs[tabs.length - 1].dataset.tab, true);
   });
+});
 
-  showAuth();
-  switchTab('summary');
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-}
-
-// ── Navigation ─────────────────────────────────────────────────
-function scrollToPricing() {
-  document.getElementById('pricingSection').scrollIntoView({ behavior: 'smooth' });
-}
-
-// ── Toast ──────────────────────────────────────────────────────
-function showToast(message, ms = 3000) {
-  const toast = document.getElementById('toast');
-  toast.textContent = message;
-  toast.classList.add('show');
-  setTimeout(() => toast.classList.remove('show'), ms);
-}
+$('newBtn').addEventListener('click', () => {
+  $('fileInput').value = '';
+  setView('landing');
+});
