@@ -1,6 +1,6 @@
 # Estado de NeuroPaper AI — dónde quedamos
 
-Última sesión: **2026-12-29** · PRs #1–#4 fusionados. Ramas **locales sin subir** (apiladas): `tarea-4/frontend` → `tarea-5/esquema` → `tarea-6/login` → `rediseno`.
+Última sesión: **2026-12-30** · PRs #1–#4 fusionados. Rama `rediseno` subida con un PR que trae las tareas 4, 5 y 6 y el rediseño.
 
 ## Hecho
 - Auditoría del repo y del sitio: `docs/AUDITORIA-2026-10-27.md`. El sitio publicado no funciona (`app.js` da 404, sin backend ni clave).
@@ -23,7 +23,20 @@
 - **Tarea 5 hecha (2026-12-29):** `supabase/migrations/0001_init.sql` (profiles, analyses, trigger de perfil free, RLS) y `supabase/tests/rls.sql`, que pasa en local (y falla si se abre un hueco). **Falta aplicarla al proyecto remoto** (`supabase db push --remote`, lo corre el usuario).
 - **Tarea 6 en curso (2026-12-29):** login con enlace mágico (supabase-js 2.120.0 desde jsDelivr con hash SRI). La función exige sesión (la clave anon ya recibe 401, desplegada) y guarda el análisis con la service role vía REST (sin dependencias nuevas); responde `{ id, result }`. Migración aplicada en remoto y URLs de Auth configuradas por el usuario; el login funcionó. Falta ver una fila guardada en `analyses` (el correo de Supabase llegó a su límite por hora).
   - El correo de Supabase por defecto solo envía a miembros de la organización y pocos por hora: para usuarios reales hace falta un SMTP propio (por ejemplo Resend) antes de publicar.
-- **Rediseño visual desde cero (2026-12-29, rama `rediseno`):** Geist + Geist Mono, neutros fríos + acento verde azulado, claro/oscuro automático, íconos Phosphor (sin emojis). Inicio dividido con el formulario como protagonista y un resultado real de ResNet; vista "analizando" sin pasos falsos; pestañas con teclado. Planes ya según el SPEC (adelanta parte de la tarea 10). Falta: aprobación de la fundadora y un contacto real para pedir Pro.
+- **Rediseño (2026-12-29/30, rama `rediseno`):** pasó por varias versiones con el usuario (sobria → azul y lima → oscura). La final sigue las dos imágenes de referencia que mandó (estilo "laboratorio de noche"), sin los elementos que delatan IA:
+  - Tema único oscuro, violeta + cian, Plus Jakarta Sans (cursiva real) + Geist Mono, íconos Phosphor.
+  - Imágenes: dibujos de **Santiago Ramón y Cajal** (dominio público, Wikimedia Commons) convertidos en líneas luminosas en `img/` (~1,4 MB en total). Crédito en el pie.
+  - Inicio: marco redondeado, menú en píldora, neurona con órbitas, 5 tarjetas de vidrio. Ejemplo real de ResNet en su propia sección. Logo nuevo (`logo.svg`, N de neuronas sobre una hoja).
+  - Resultados: barra lateral con las pestañas y anillo con el puntaje real del quiz.
+  - Parallax con scroll (CSS `animation-timeline`, sin JS) y con el mouse en el inicio; todo se detiene con "reducir movimiento".
+  - Sin buscador, sin cifras inventadas, sin avatares falsos.
+  - Falta: aprobación de la fundadora y un contacto real para pedir Pro ("Pronto publicamos cómo pedirlo").
+
+## Punto de pausa (2026-12-30)
+1. Que la fundadora revise y fusione el PR de `rediseno` (tareas 4–6 + rediseño). Al fusionarlo, GitHub Pages publica el sitio nuevo; la clave anon ya no es un riesgo porque la función exige sesión.
+2. Terminar la tarea 6: entrar (cuando el correo de Supabase deje), analizar un paper y ver la fila en `analyses` con tokens reales; comprobar que 422/502 no guardan fila.
+3. Actualizar `eval/medir_funcion.sh` (con la clave anon ahora recibe 401).
+4. SMTP propio antes de usuarios reales. Luego tareas 7+ (historial, cuota con backfill de `profiles`).
 
 ## Decisiones tomadas
 - **Backend en Supabase** (decidido el 2026-12-10; antes era Azure o AWS sin Supabase, y la fundadora no tiene Azure for Students activado).
