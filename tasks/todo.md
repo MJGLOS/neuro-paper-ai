@@ -28,16 +28,16 @@ Cada tarea va en su propia rama y PR contra `main` (el repo es de la fundadora).
 
 ## Tarea 2: Núcleo `analyze.ts` en TypeScript con pruebas
 
-**Descripción:** Portar `backend/analyze.py` a `supabase/functions/analyze/analyze.ts`: mismo prompt (literal), esquema `zod`, `validate`, `shuffleQuiz` (posición correcta distinta por pregunta) y `analyzeChecked` (un reintento, sin reintentar negativas), usando `client.messages.parse()` + `zodOutputFormat`. El cliente se recibe como parámetro.
+**Descripción:** Portar `backend/analyze.py` a `supabase/functions/analyze/analyze.ts`: mismo prompt (literal), esquema `zod`, `validate`, `shuffleQuiz` (posición correcta distinta por pregunta) y `analyzeChecked` (un reintento, sin reintentar negativas), usando `client.messages.create()` + `zodOutputFormat` (ver SPEC: `parse()` lanza con JSON cortado). El cliente se recibe como parámetro.
 
 **Criterios de aceptación:**
-- [ ] Las pruebas cubren lo mismo que `backend/test_analyze.py`: validación (páginas, conteos, `correct`), barajado y reintento con cliente falso
-- [ ] El prompt es idéntico al de `backend/analyze.py`
-- [ ] Dependencias con versión fija: `@anthropic-ai/sdk`, `zod`
+- [x] Las pruebas cubren lo mismo que `backend/test_analyze.py`: validación (páginas, conteos, `correct`), barajado y reintento con cliente falso
+- [x] El prompt es idéntico al de `backend/analyze.py`
+- [x] Dependencias con versión fija: `@anthropic-ai/sdk`, `zod`
 
 **Verificación:**
-- [ ] `deno test supabase/functions/analyze/` pasa
-- [ ] `deno check supabase/functions/analyze/analyze.ts` sin errores
+- [x] `deno test -R supabase/functions/analyze/` pasa
+- [x] `deno check supabase/functions/analyze/analyze.ts` sin errores
 
 **Dependencias:** Tarea 1 (Deno)
 

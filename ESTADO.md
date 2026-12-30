@@ -1,6 +1,6 @@
 # Estado de NeuroPaper AI — dónde quedamos
 
-Última sesión: **2026-12-10** · Rama: `eval/modelo` (subida; PR abierto contra `main`)
+Última sesión: **2026-12-29** · Rama: `tarea-2/analyze-ts` (subida; PR #2 abierto). PR #1 ya fusionado en `main` (2026-12-11).
 
 ## Hecho
 - Auditoría del repo y del sitio: `docs/AUDITORIA-2026-10-27.md`. El sitio publicado no funciona (`app.js` da 404, sin backend ni clave).
@@ -15,6 +15,7 @@
 - Evaluación anterior (`eval/run.py`) con 5 PDFs ficticios costó US$1,76. Haiku 5.5 y Sonnet 5.5 tuvieron 100 % de cifras en la página citada. Haiku es entre 15 y 20 veces más barato.
 
 - **Tarea 1 hecha (2026-12-29):** proyecto de Supabase **NeuroPaper AI** (ref `yfnszxyecqwsgncpswqi`, East US Ohio, plan gratis) en la organización NeuroPaper de la fundadora; el colaborador es Administrator. CLI 3.8.0, `supabase init` (crea `supabase/config.jsonc`) y `supabase link` hechos. Secretos `ANTHROPIC_API_KEY` (la misma del `.env`) y `CLAUDE_MODEL=claude-haiku-5-5` guardados desde la Terminal del usuario.
+- **Tarea 2 hecha (2026-12-29):** `supabase/functions/analyze/analyze.ts` (port del núcleo) con `analyze_test.ts`; pasan `deno test -R supabase/functions/analyze/` y `deno check`. Prueba de humo real con ResNet en Haiku 5.5: válido al primer intento, 14 s, 44K/2,6K tokens (~US$0,006). Usa `messages.create` + `zodOutputFormat` en vez de `messages.parse` (este lanza con JSON cortado y se pierde el uso). Deno 2.9.10 instalado; versiones fijas: `@anthropic-ai/sdk@1.21.0`, `zod@4.6.7`.
 
 ## Decisiones tomadas
 - **Backend en Supabase** (decidido el 2026-12-10; antes era Azure o AWS sin Supabase, y la fundadora no tiene Azure for Students activado).
@@ -27,10 +28,11 @@
 1. Arquitectura en Supabase: el núcleo pasa a **TypeScript en una Edge Function** (`messages.parse` + `zodOutputFormat`); el Python queda para la evaluación. Plan gratis para empezar (se pausa tras 7 días sin uso; Pro cuesta US$25 al mes).
 2. Decidir el **precio de Pro**: la fundadora propone US$15.99. Yo propuse COP 24.900 / US$9.99. Con Haiku hay margen para cualquiera de los dos.
 3. `SPEC.md` v2 aprobado por el usuario (2026-12-10) y PR #1 abierto; falta la revisión de la fundadora.
-4. Plan en `tasks/plan.md` y tareas en `tasks/todo.md` (11 tareas, 3 fases). El proyecto de Supabase va **a nombre de la fundadora** (ella lo crea y nos invita). Falta confirmar si la cuenta de Anthropic tiene un límite de gasto mensual.
+4. Plan en `tasks/plan.md` y tareas en `tasks/todo.md` (11 tareas, 3 fases). El proyecto de Supabase va **a nombre de la fundadora** (ella lo crea y nos invita). La cuenta de Anthropic **tiene límite de gasto mensual** (confirmado el 2026-12-29).
 
 ## Cómo correr
 ```bash
+deno test -R supabase/functions/analyze/   # pruebas del núcleo TS
 uv venv .venv && uv pip install --python .venv/bin/python -r requirements.txt
 .venv/bin/python backend/test_analyze.py   # pruebas
 .venv/bin/python eval/run.py               # estimación gratis
