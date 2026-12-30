@@ -102,12 +102,12 @@ Cada tarea va en su propia rama y PR contra `main` (el repo es de la fundadora).
 **Descripción:** Migración `0001_init.sql` con las tablas del spec, un trigger que crea el `profile` (plan `free`) al registrarse y políticas RLS: cada usuario lee y borra solo sus `analyses` y lee su `profile`; nadie cambia `plan` desde el cliente.
 
 **Criterios de aceptación:**
-- [ ] `supabase db reset` aplica la migración sin errores
-- [ ] Con dos usuarios de prueba, A no puede leer ni borrar filas de B, ni cambiar su propio `plan`
-- [ ] Borrar un usuario de `auth.users` borra sus `analyses` (cascada)
+- [x] `supabase db reset` aplica la migración sin errores
+- [x] Con dos usuarios de prueba, A no puede leer ni borrar filas de B, ni cambiar su propio `plan`
+- [x] Borrar un usuario de `auth.users` borra sus `analyses` (cascada)
 
 **Verificación:**
-- [ ] Script SQL de verificación de RLS en `supabase/tests/rls.sql`, ejecutado en local
+- [x] Script SQL de verificación de RLS en `supabase/tests/rls.sql`, ejecutado en local
 
 **Dependencias:** Tarea 1
 
@@ -127,7 +127,7 @@ Cada tarea va en su propia rama y PR contra `main` (el repo es de la fundadora).
 - [ ] Un análisis inválido (`422`) o un fallo (`502`) no crea fila
 
 **Verificación:**
-- [x] `deno test` pasa
+- [ ] `deno test` pasa
 - [ ] Manual: entrar con un correo real, analizar un paper y ver la fila en el panel
 
 **Dependencias:** Tareas 4 y 5

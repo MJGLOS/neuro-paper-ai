@@ -28,7 +28,7 @@ Pasar del sitio estático roto (llama a Anthropic desde el navegador, sin clave)
 - [ ] Un paper real subido desde el navegador muestra el análisis con páginas, sin errores en consola
 
 ### Fase 2: Cuentas e historial
-- [ ] Tarea 5: Esquema `profiles` + `analyses` con RLS
+- [x] Tarea 5: Esquema `profiles` + `analyses` con RLS
 - [ ] Tarea 6: Login con enlace mágico; la función exige sesión y guarda el análisis
 - [ ] Tarea 7: Historial: listar, abrir y borrar análisis
 - [ ] Tarea 8: Borrar la cuenta
