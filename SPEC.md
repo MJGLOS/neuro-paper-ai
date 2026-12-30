@@ -165,7 +165,7 @@ export function validate(r: unknown, pageCount: number): Result {
 
 **Técnicos (al cerrar las 2 o 3 semanas)**
 - [ ] El sitio público carga sin errores 404 ni errores en la consola.
-- [ ] Los PDFs reales del set se analizan bien desde la función desplegada, en menos de 60 s cada uno.
+- [x] Los PDFs reales del set se analizan bien desde la función desplegada, en menos de 60 s cada uno.
 - [x] Al menos el 80 % de las cifras aparecen en la página citada (medido: ~100 % con Haiku 5.5, `docs/evaluacion.md`). Repetir tras cualquier cambio de prompt o modelo.
 - [ ] La clave no aparece en ningún archivo del frontend ni del historial de git.
 - [ ] La cuota bloquea el 4.º análisis del mes en `free` y no lo bloquea en `pro`.
@@ -183,12 +183,12 @@ Pasarela de pagos automática, plan Institución, chatbot, comparación de paper
 ## Preguntas abiertas
 
 1. **Precio Pro:** la fundadora propone US$15,99 al mes; la alternativa es COP 24.900 / US$9,99. Con Haiku el costo de IA no limita ninguno de los dos (un usuario Pro tendría que analizar ~55 documentos de 100 páginas al mes para costar US$9,99). Lo decide la fundadora y no bloquea el desarrollo.
-2. **Tamaño máximo de la petición a la Edge Function:** la documentación de Supabase no lo publica. Un PDF de 10 MB en base64 son ~13,5 MB. Se prueba en la tarea 1; si falla, el navegador sube el PDF a Supabase Storage, la función lo lee y lo borra al terminar.
-3. **`pdf-lib` y los 2 s de CPU:** contar páginas de un PDF de 10 MB debería tardar mucho menos, pero se mide en la tarea 1.
-4. **Aviso de privacidad:** el texto exacto (qué se guarda, que el PDF se envía a Anthropic, cómo borrar los datos) lo revisa la fundadora.
-5. **Plan gratis de Supabase:** el proyecto se pausa tras 7 días sin actividad (se reactiva a mano). Pro cuesta US$25 al mes, más que el presupuesto; se revisa si hay usuarios reales.
+2. **Aviso de privacidad:** el texto exacto (qué se guarda, que el PDF se envía a Anthropic, cómo borrar los datos) lo revisa la fundadora.
+3. **Plan gratis de Supabase:** el proyecto se pausa tras 7 días sin actividad (se reactiva a mano). Pro cuesta US$25 al mes, más que el presupuesto; se revisa si hay usuarios reales.
 
 ### Resueltas
+- **Tamaño máximo de la petición:** una petición de 13,1 MB (PDF de 9,8 MB en base64) llega a la función desplegada y responde 200 (2026-12-29). No hace falta subir a Storage.
+- **`pdf-lib` y los 2 s de CPU:** contar páginas tarda entre 7 y 95 ms, también con el PDF de 9,8 MB y con uno de 101 páginas (2026-12-29). Detalles en `docs/evaluacion.md`.
 - **Modelo:** Claude Haiku 5.5 (evaluación del 2026-12-10).
 - **Límite de páginas:** 100 (300 no caben en el contexto; 100 tardan ~30 s, dentro de los 150 s).
 - **Citas:** las páginas van dentro del JSON. La API de Citations de Claude no se puede combinar con salida estructurada, y la evaluación dio ~100 % de cifras en la página citada sin ella.

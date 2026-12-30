@@ -52,14 +52,14 @@ Cada tarea va en su propia rama y PR contra `main` (el repo es de la fundadora).
 **Descripción:** `index.ts` recibe `{ pdf: base64 }`, rechaza con `413` si pasa de 10 MB o de 100 páginas (contadas con `pdf-lib`), llama a `analyzeChecked` y responde `200 { result }`, `422` o `502`. Todavía sin login ni guardado. Se despliega y se mide: resuelve las preguntas abiertas 2 y 3 del spec.
 
 **Criterios de aceptación:**
-- [ ] Los 4 papers reales de `eval/papers/` y el escaneado responden `200` en menos de 60 s cada uno desde la función desplegada
-- [ ] Un PDF de ~10 MB llega a la función (o se documenta el límite real y se aplica el plan B de `tasks/plan.md`)
-- [ ] Un PDF de 101 páginas recibe `413` sin llamar a Claude; se anota el tiempo de CPU de `pdf-lib`
+- [x] Los 4 papers reales de `eval/papers/` y el escaneado responden `200` en menos de 60 s cada uno desde la función desplegada
+- [x] Un PDF de ~10 MB llega a la función (o se documenta el límite real y se aplica el plan B de `tasks/plan.md`)
+- [x] Un PDF de 101 páginas recibe `413` sin llamar a Claude; se anota el tiempo de CPU de `pdf-lib`
 
 **Verificación:**
-- [ ] `deno test supabase/functions/analyze/` pasa
-- [ ] Manual: `curl` a la función con cada PDF; resultados (tiempo, tokens, costo) añadidos a `docs/evaluacion.md`
-- [ ] Preguntas abiertas 2 y 3 de `SPEC.md` movidas a "Resueltas"
+- [x] `deno test -R supabase/functions/analyze/` pasa
+- [x] Manual: `curl` a la función con cada PDF; resultados (tiempo, tokens, costo) añadidos a `docs/evaluacion.md`
+- [x] Preguntas abiertas 2 y 3 de `SPEC.md` movidas a "Resueltas"
 
 **Dependencias:** Tarea 2
 

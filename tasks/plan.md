@@ -21,7 +21,7 @@ Pasar del sitio estático roto (llama a Anthropic desde el navegador, sin clave)
 
 ### Fase 1: Análisis sin login (riesgo primero)
 - [x] Tarea 2: Núcleo `analyze.ts` en TypeScript con pruebas
-- [ ] Tarea 3: Edge Function `analyze` desplegada y medida con papers reales
+- [x] Tarea 3: Edge Function `analyze` desplegada y medida con papers reales
 - [ ] Tarea 4: Frontend conectado a la función
 
 ### Checkpoint 1

@@ -89,3 +89,20 @@ Papers reales concatenados; los tokens se contaron con `count_tokens` (gratis).
 | 300 | 1,08M | no cabe en el contexto de 1M |
 
 Conclusión: límite de 100 páginas. 30 s queda muy por debajo del tope de 150 s de una Edge Function de Supabase (plan gratis).
+
+## Edge Function desplegada (2026-12-29)
+
+`curl` a `POST /functions/v1/analyze` en el proyecto de Supabase (East US Ohio, plan gratis), con Haiku 5.5. Tiempo total medido desde Colombia; `pdf-lib` = tiempo de contar páginas dentro de la función.
+
+| PDF | Petición | Páginas | Respuesta | Tiempo | `pdf-lib` | Tokens (entrada/salida) | Costo |
+|---|---|---|---|---|---|---|---|
+| ResNet | 1,1 MB | 12 | 200, 1 intento | 14,7 s | 64 ms | 44.041 / 2.654 | US$0,0057 |
+| BERT | 1,0 MB | 16 | 200, 1 intento | 11,2 s | 95 ms | 51.479 / 2.263 | US$0,0063 |
+| Ayuno (Nat Commun) | 1,3 MB | 10 | 200, 1 intento | 11,6 s | 35 ms | 41.807 / 2.311 | US$0,0053 |
+| Probióticos | 2,3 MB | 10 | 200, 1 intento | 14,7 s | 47 ms | 40.583 / 2.422 | US$0,0053 |
+| Ayuno escaneado | 4,8 MB | 10 | 200, 1 intento | 11,1 s | 7 ms | 16.857 / 2.228 | US$0,0028 |
+| ResNet + 9 MB de relleno (9,8 MB) | 13,1 MB | 12 | 200, 1 intento | 13,8 s | 50 ms | 44.041 / 2.519 | US$0,0057 |
+| 101 páginas en blanco | 29 KB | 101 | 413 sin llamar a Claude | 1,1 s | 29 ms | — | — |
+| Texto que no es PDF | 19 B | — | 400 sin llamar a Claude | 0,2 s | — | — | — |
+
+Conclusiones: una petición de 13 MB (10 MB en base64) llega sin problema, así que no hace falta el plan B de Storage. Contar páginas tarda menos de 100 ms (tiempo de reloj, que incluye la CPU), muy lejos de los 2 s de CPU. Todo costó unos US$0,03.
