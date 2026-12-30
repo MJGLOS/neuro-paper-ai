@@ -1,6 +1,6 @@
 # Estado de NeuroPaper AI — dónde quedamos
 
-Última sesión: **2026-12-29** · PRs abiertos: #2 (tarea 2), #3 (tarea 1) y #4 (tarea 3, incluye #2 y #3). PR #1 fusionado en `main` (2026-12-11).
+Última sesión: **2026-12-29** · PRs #1–#4 fusionados en `main`. Rama `tarea-4/frontend` con PR abierto (**no fusionar antes del login**: GitHub Pages publica `main`).
 
 ## Hecho
 - Auditoría del repo y del sitio: `docs/AUDITORIA-2026-10-27.md`. El sitio publicado no funciona (`app.js` da 404, sin backend ni clave).
@@ -18,6 +18,8 @@
 - **Tarea 2 hecha (2026-12-29):** `supabase/functions/analyze/analyze.ts` (port del núcleo) con `analyze_test.ts`; pasan `deno test -R supabase/functions/analyze/` y `deno check`. Prueba de humo real con ResNet en Haiku 5.5: válido al primer intento, 14 s, 44K/2,6K tokens (~US$0,006). Usa `messages.create` + `zodOutputFormat` en vez de `messages.parse` (este lanza con JSON cortado y se pierde el uso). Deno 2.9.10 instalado; versiones fijas: `@anthropic-ai/sdk@1.21.0`, `zod@4.6.7`.
 - **Tarea 3 hecha (2026-12-29):** Edge Function `analyze` (`index.ts`) desplegada en Supabase, con `verify_jwt` activo (pide la clave anon del proyecto). Los 5 papers reales y uno de 9,8 MB (13 MB en base64) responden 200 en 11–15 s, válidos al primer intento, ~US$0,005 cada uno; 101 páginas → 413 sin llamar a Claude; `pdf-lib` tarda menos de 100 ms. No hace falta el plan B de Storage. Detalles en `docs/evaluacion.md`.
   - **Ojo:** la función todavía no pide login. Cualquiera con la clave anon puede gastar créditos; la clave aún no está publicada en ningún lado. Hay que poner el login (tarea 5) antes o junto con publicar el frontend con esa clave.
+- **Tarea 4 hecha (2026-12-29):** `app (1).js` → `app.js`; llama a la función (no a Anthropic), todo con `textContent`/`addEventListener`, páginas ("p. 4") en resumen, conceptos y explicaciones del quiz, sin la pestaña "Conexión con IA", mensajes para 400/413/422/502. La función ahora responde CORS solo a `http://localhost:8000` y `https://mjglos.github.io`. Probado en Chrome con Playwright (ResNet de punta a punta, quiz, 101 páginas, consola sin errores). Se cambió una línea del prompt (explicaciones sin letras de opción); evaluación repetida en `docs/evaluacion.md`.
+  - El sitio de GitHub Pages (https://mjglos.github.io/neuro-paper-ai/) publica `main`: fusionar la tarea 4 publica la clave anon y deja la función abierta hasta el login (tarea 6).
 
 ## Decisiones tomadas
 - **Backend en Supabase** (decidido el 2026-12-10; antes era Azure o AWS sin Supabase, y la fundadora no tiene Azure for Students activado).

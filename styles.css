@@ -428,7 +428,25 @@ main {
 /* ══════════════════════════════════════════
    CONCEPTS
 ══════════════════════════════════════════ */
-.concepts-cloud { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.concepts-cloud { display: flex; flex-direction: column; gap: 0.7rem; }
+.concept-row { line-height: 1.7; animation: popIn 0.3s ease both; }
+.concept-row .concept-item { display: inline-block; margin-right: 0.5rem; }
+.concept-def { font-size: 0.9rem; color: #4a5168; font-weight: 500; }
+.concept-row:nth-child(6n+1) .concept-item { background: var(--blue-light);   color: var(--blue); }
+.concept-row:nth-child(6n+2) .concept-item { background: var(--purple-light); color: var(--purple); }
+.concept-row:nth-child(6n+3) .concept-item { background: var(--green-light);  color: var(--green); }
+.concept-row:nth-child(6n+4) .concept-item { background: var(--orange-light); color: var(--orange); }
+.concept-row:nth-child(6n+5) .concept-item { background: var(--pink-light);   color: var(--pink); }
+.concept-row:nth-child(6n+6) .concept-item { background: var(--cyan-light);   color: var(--cyan); }
+
+/* Página del documento donde se apoya cada afirmación */
+.claim-list { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: 0.5rem; }
+.page-ref {
+  display: inline-block; font-family: 'Space Mono', monospace;
+  font-size: 0.72rem; font-weight: 700; color: var(--blue);
+  background: var(--blue-light); padding: 0.05rem 0.45rem; border-radius: 6px;
+  white-space: nowrap;
+}
 
 .concept-item {
   font-size: 0.82rem; font-weight: 700;
@@ -438,12 +456,6 @@ main {
 }
 .concept-item:hover { transform: scale(1.06); }
 
-.concept-item:nth-child(6n+1) { background: var(--blue-light);   color: var(--blue); }
-.concept-item:nth-child(6n+2) { background: var(--purple-light);  color: var(--purple); }
-.concept-item:nth-child(6n+3) { background: var(--green-light);   color: var(--green); }
-.concept-item:nth-child(6n+4) { background: var(--orange-light);  color: var(--orange); }
-.concept-item:nth-child(6n+5) { background: var(--pink-light);    color: var(--pink); }
-.concept-item:nth-child(6n+6) { background: var(--cyan-light);    color: var(--cyan); }
 
 /* ══════════════════════════════════════════
    QUIZ

@@ -10,9 +10,22 @@ const MAX_PAGES = 100; // 300 páginas son ~1,08M tokens: no caben en el context
 const client = new Anthropic(); // lee ANTHROPIC_API_KEY de los secretos
 const model = Deno.env.get('CLAUDE_MODEL') ?? 'claude-haiku-5-5';
 
+const ORIGINS = ['http://localhost:8000', 'https://mjglos.github.io'];
+
 const json = (body: unknown, status = 200) => Response.json(body, { status });
 
+// CORS: el navegador solo puede llamar desde el sitio publicado o el servidor local.
 Deno.serve(async (req) => {
+  const origin = req.headers.get('origin') ?? '';
+  const res = req.method === 'OPTIONS' ? new Response(null, { status: 204 }) : await handle(req);
+  res.headers.set('Access-Control-Allow-Origin', ORIGINS.includes(origin) ? origin : ORIGINS[1]);
+  res.headers.set('Access-Control-Allow-Headers', 'authorization, x-client-info, apikey, content-type');
+  res.headers.set('Access-Control-Allow-Methods', 'POST, OPTIONS');
+  res.headers.set('Vary', 'Origin');
+  return res;
+});
+
+async function handle(req: Request): Promise<Response> {
   if (req.method !== 'POST') return json({ error: 'method' }, 405);
 
   // ── Entrada ────────────────────────────────────────
@@ -53,4 +66,4 @@ Deno.serve(async (req) => {
     console.error(e);
     return json({ error: 'claude' }, 502);
   }
-});
+}

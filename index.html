@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>NeuroPaper AI</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧠</text></svg>">
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -29,13 +30,12 @@
     <h1>Entiende cualquier paper<br>en <span class="highlight">segundos</span></h1>
     <p class="hero-sub">
       Sube tu PDF y obtén resumen, conceptos, quiz interactivo y más —
-      todo generado por IA en instantes.
+      cada afirmación con la página del documento donde está.
     </p>
     <div class="chips-row">
       <span class="chip chip-blue">📋 Resumen técnico</span>
       <span class="chip chip-green">💡 Explicación simple</span>
       <span class="chip chip-purple">🔑 Conceptos clave</span>
-      <span class="chip chip-cyan">🤖 Conexión con IA</span>
       <span class="chip chip-orange">🧩 Quiz interactivo</span>
       <span class="chip chip-pink">💬 Debate científico</span>
     </div>
@@ -50,7 +50,7 @@
       onclick="document.getElementById('fileInput').click()">
       <span class="upload-emoji">📄</span>
       <div class="upload-title">Arrastra tu paper aquí</div>
-      <div class="upload-sub">Formato PDF · Máximo 20MB</div>
+      <div class="upload-sub">Formato PDF · Máximo 10 MB y 100 páginas</div>
       <button class="upload-btn"
         onclick="event.stopPropagation(); document.getElementById('fileInput').click()">
         Seleccionar archivo →
@@ -93,7 +93,6 @@
       <button class="tab-btn active" data-tab="summary"  onclick="switchTab('summary')"  role="tab">📋 Resumen</button>
       <button class="tab-btn"        data-tab="simple"   onclick="switchTab('simple')"   role="tab">💡 Simple</button>
       <button class="tab-btn"        data-tab="concepts" onclick="switchTab('concepts')" role="tab">🔑 Conceptos</button>
-      <button class="tab-btn"        data-tab="ai"       onclick="switchTab('ai')"       role="tab">🤖 IA</button>
       <button class="tab-btn"        data-tab="quiz"     onclick="switchTab('quiz')"     role="tab">🧩 Quiz</button>
       <button class="tab-btn"        data-tab="debate"   onclick="switchTab('debate')"   role="tab">💬 Debate</button>
     </div>
@@ -128,17 +127,6 @@
           <span class="card-title ct-purple">Conceptos Clave</span>
         </div>
         <div class="concepts-cloud" id="conceptsCloud"></div>
-      </div>
-    </div>
-
-    <!-- IA -->
-    <div class="tab-panel" id="tab-ai" role="tabpanel">
-      <div class="content-card">
-        <div class="card-eyebrow">
-          <div class="c-icon ci-cyan">🤖</div>
-          <span class="card-title ct-cyan">Conexión con Inteligencia Artificial</span>
-        </div>
-        <div class="card-body" id="aiText"></div>
       </div>
     </div>
 

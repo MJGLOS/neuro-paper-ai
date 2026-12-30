@@ -5,6 +5,7 @@
 'use strict';
 
 // ── State ──────────────────────────────────────────────────────
+const MAX_BYTES = 10 * 1024 * 1024; // la función también rechaza más de 100 páginas
 let quizScore    = 0;
 let quizAnswered = 0;
 let quizTotal    = 0;
@@ -37,8 +38,8 @@ function handleFileSelect(e) {
 
 // ── File Processing ────────────────────────────────────────────
 function processFile(file) {
-  if (file.size > 20 * 1024 * 1024) {
-    showToast('⚠️ El archivo supera los 20MB');
+  if (file.size > MAX_BYTES) {
+    showToast('⚠️ El archivo supera los 10 MB');
     return;
   }
 
@@ -83,85 +84,50 @@ function processFile(file) {
   reader.readAsDataURL(file);
 }
 
-// ── Claude API ─────────────────────────────────────────────────
+// ── Función de análisis (Supabase) ─────────────────────────────
+// La clave anon es pública por diseño (va en el navegador); la de Anthropic vive solo en la función.
+const FUNCTION_URL = 'https://yfnszxyecqwsgncpswqi.supabase.co/functions/v1/analyze';
+const ANON_KEY     = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlmbnN6eHllY3F3c2duY3Bzd3FpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1ODk0MzEsImV4cCI6MjExNDE2NTQzMX0.jNZd6z4Y5-AX4JZSL6I24Gv0tDCbojkYZlfWkF07Rr8';
+
+const ERRORS = {
+  400: '⚠️ El archivo no parece un PDF válido',
+  413: '⚠️ El PDF supera los 10 MB o las 100 páginas',
+  422: '❌ No logramos un análisis confiable de este documento. Intenta de nuevo',
+};
+
 async function callAPI(base64PDF) {
-  const prompt = `Analiza este paper de neurociencia. Responde ÚNICAMENTE con JSON válido, sin markdown, sin texto extra:
-{
-  "summary": "Resumen técnico de 4-6 oraciones con terminología científica precisa",
-  "simple": "Explicación de 3-4 oraciones para no-científicos usando analogías cotidianas",
-  "concepts": ["concepto1","concepto2","concepto3","concepto4","concepto5","concepto6","concepto7","concepto8"],
-  "ai_connection": "3-4 oraciones relacionando el paper con IA, machine learning o neurociencia computacional",
-  "quiz": [
-    {
-      "question": "Primera pregunta de comprensión",
-      "options": ["A) opción uno","B) opción dos","C) opción tres","D) opción cuatro"],
-      "correct": 0,
-      "explanation": "Razón por la que esta respuesta es correcta"
-    },
-    {
-      "question": "Segunda pregunta de comprensión",
-      "options": ["A) opción uno","B) opción dos","C) opción tres","D) opción cuatro"],
-      "correct": 2,
-      "explanation": "Razón por la que esta respuesta es correcta"
-    },
-    {
-      "question": "Tercera pregunta de comprensión",
-      "options": ["A) opción uno","B) opción dos","C) opción tres","D) opción cuatro"],
-      "correct": 1,
-      "explanation": "Razón por la que esta respuesta es correcta"
-    }
-  ],
-  "debate": [
-    "Pregunta 1: implicaciones del hallazgo principal",
-    "Pregunta 2: sobre la metodología del estudio",
-    "Pregunta 3: implicaciones éticas o futuras",
-    "Pregunta 4: conexión con otras áreas de neurociencia",
-    "Pregunta 5: limitaciones o controversias del estudio"
-  ]
-}`;
-
   try {
-    const response = await fetch('https://api.anthropic.com/v1/messages', {
+    const response = await fetch(FUNCTION_URL, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: 'claude-opus-4-6',          // ← modelo correcto y actualizado
-        max_tokens: 2000,                   // ← aumentado para respuestas completas
-        messages: [{
-          role: 'user',
-          content: [
-            {
-              type: 'document',
-              source: { type: 'base64', media_type: 'application/pdf', data: base64PDF }
-            },
-            { type: 'text', text: prompt }
-          ]
-        }]
-      })
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${ANON_KEY}` },
+      body: JSON.stringify({ pdf: base64PDF }),
     });
-
     if (!response.ok) {
-      const err = await response.json().catch(() => ({}));
-      console.error('API error:', err);
-      throw new Error(`API ${response.status}: ${err?.error?.message || 'Error desconocido'}`);
+      showToast(ERRORS[response.status] || '❌ El servicio de IA falló. Intenta en unos minutos');
+      resetApp();
+      return;
     }
-
-    const data  = await response.json();
-    const raw   = (data.content || []).map(b => b.text || '').join('');
-    // Strip any accidental markdown fences
-    const clean = raw.replace(/^```json\s*/i, '').replace(/\s*```$/i, '').trim();
-    const result = JSON.parse(clean);
-
-    renderResults(result);
-
+    renderResults((await response.json()).result);
   } catch (err) {
     console.error('callAPI error:', err);
-    showToast('❌ Error al analizar el paper. Revisa la consola.');
+    showToast('❌ No hay conexión con el servicio. Intenta de nuevo');
     resetApp();
   }
 }
 
 // ── Render Results ─────────────────────────────────────────────
+// Todo con textContent: el texto del modelo nunca se interpreta como HTML.
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function pageRef(pages) {
+  return el('span', 'page-ref', `p. ${pages.join(', ')}`);
+}
+
 function renderResults(data) {
   // Complete the progress bar
   document.getElementById('progFill').style.width = '100%';
@@ -170,77 +136,66 @@ function renderResults(data) {
     document.getElementById('processingPanel').classList.remove('active');
     document.getElementById('resultsPanel').classList.add('active');
 
-    // -- Text sections
-    document.getElementById('summaryText').textContent = data.summary       || '(sin datos)';
-    document.getElementById('simpleText').textContent  = data.simple        || '(sin datos)';
-    document.getElementById('aiText').textContent      = data.ai_connection || '(sin datos)';
-
-    // -- Concepts cloud
-    const cloud = document.getElementById('conceptsCloud');
-    cloud.innerHTML = '';
-    (data.concepts || []).forEach((concept, i) => {
-      const tag = document.createElement('span');
-      tag.className = 'concept-item';
-      tag.textContent = concept;
-      tag.style.animationDelay = (i * 0.06) + 's';
-      cloud.appendChild(tag);
+    // -- Resumen: cada afirmación con sus páginas
+    const list = el('ul', 'claim-list');
+    data.summary.forEach((claim) => {
+      const li = el('li', '', claim.text + ' ');
+      li.appendChild(pageRef(claim.pages));
+      list.appendChild(li);
     });
+    document.getElementById('summaryText').replaceChildren(list);
+
+    document.getElementById('simpleText').textContent = data.simple;
+
+    // -- Conceptos
+    const cloud = document.getElementById('conceptsCloud');
+    cloud.replaceChildren(...data.concepts.map((c, i) => {
+      const row = el('div', 'concept-row');
+      row.style.animationDelay = (i * 0.06) + 's';
+      row.append(el('span', 'concept-item', c.term), el('span', 'concept-def', c.definition + ' '), pageRef(c.pages));
+      return row;
+    }));
 
     // -- Quiz
     quizScore    = 0;
     quizAnswered = 0;
-    quizTotal    = (data.quiz || []).length;
+    quizTotal    = data.quiz.length;
 
-    const quizList = document.getElementById('quizList');
-    quizList.innerHTML = '';
+    document.getElementById('quizList').replaceChildren(...data.quiz.map((q, qi) => {
+      const item = el('div', 'quiz-item');
+      const text = el('div', 'quiz-q-text');
+      text.append(el('span', 'q-num', `Q${qi + 1}`), ' ' + q.question);
 
-    (data.quiz || []).forEach((q, qi) => {
-      // Safely escape explanation for use in onclick attribute
-      const explanation = (q.explanation || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+      const opts = el('div', 'quiz-opts');
+      opts.id = `qo-${qi}`;
+      const explanation = `${q.explanation} (p. ${q.pages.join(', ')})`;
+      q.options.forEach((opt, oi) => {
+        const btn = el('button', 'quiz-opt', `${'ABCD'[oi]}) ${opt}`);
+        btn.addEventListener('click', () => pickAnswer(qi, oi, q.correct, explanation));
+        opts.appendChild(btn);
+      });
 
-      const item = document.createElement('div');
-      item.className = 'quiz-item';
-      item.innerHTML = `
-        <div class="quiz-q-text">
-          <span class="q-num">Q${qi + 1}</span>
-          ${escapeHTML(q.question)}
-        </div>
-        <div class="quiz-opts" id="qo-${qi}">
-          ${(q.options || []).map((opt, oi) => `
-            <button class="quiz-opt"
-              onclick="pickAnswer(${qi}, ${oi}, ${q.correct}, '${explanation}')">
-              ${escapeHTML(opt)}
-            </button>
-          `).join('')}
-        </div>
-        <div class="quiz-fb" id="qf-${qi}"></div>
-      `;
-      quizList.appendChild(item);
-    });
+      const fb = el('div', 'quiz-fb');
+      fb.id = `qf-${qi}`;
+      item.append(text, opts, fb);
+      return item;
+    }));
 
     refreshScore();
 
     // -- Debate
-    const debateList = document.getElementById('debateList');
-    debateList.innerHTML = '';
-
-    (data.debate || []).forEach((question, i) => {
-      const item = document.createElement('div');
-      item.className = 'debate-item';
-      item.innerHTML = `
-        <div class="debate-badge">${i + 1}</div>
-        <div>
-          <div class="debate-text">${escapeHTML(question)}</div>
-          <div class="debate-hint">Clic para copiar</div>
-        </div>
-      `;
+    document.getElementById('debateList').replaceChildren(...data.debate.map((question, i) => {
+      const item = el('div', 'debate-item');
+      const body = el('div');
+      body.append(el('div', 'debate-text', question), el('div', 'debate-hint', 'Clic para copiar'));
+      item.append(el('div', 'debate-badge', String(i + 1)), body);
       item.addEventListener('click', () => {
         navigator.clipboard.writeText(question)
           .then(() => showToast('📋 Pregunta copiada'))
           .catch(() => showToast('⚠️ No se pudo copiar'));
       });
-      debateList.appendChild(item);
-    });
+      return item;
+    }));
 
     // Scroll & notify
     document.getElementById('resultsPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -326,14 +281,4 @@ function showToast(message) {
   toast.textContent = message;
   toast.classList.add('show');
   setTimeout(() => toast.classList.remove('show'), 3000);
-}
-
-// ── Helpers ────────────────────────────────────────────────────
-function escapeHTML(str) {
-  return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
 }
