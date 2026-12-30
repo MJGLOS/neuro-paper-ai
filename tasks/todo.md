@@ -10,17 +10,17 @@ Cada tarea va en su propia rama y PR contra `main` (el repo es de la fundadora).
 **Descripción:** Instalar Deno y la CLI de Supabase, ejecutar `supabase init` en el repo y enlazarlo a un proyecto remoto en el plan gratis. Guardar `ANTHROPIC_API_KEY` y `CLAUDE_MODEL=claude-haiku-5-5` como secretos.
 
 **Criterios de aceptación:**
-- [ ] `deno --version` y `supabase --version` funcionan
-- [ ] `supabase/config.toml` en el repo y `supabase link` hecho contra el proyecto remoto
-- [ ] `supabase secrets list` muestra `ANTHROPIC_API_KEY` y `CLAUDE_MODEL` (y ninguna clave queda en git)
+- [x] `deno --version` y `supabase --version` funcionan
+- [x] `supabase/config.jsonc` (la CLI 3.x ya no crea `config.toml`) en el repo y `supabase link` hecho contra el proyecto remoto
+- [x] `supabase secrets list` muestra `ANTHROPIC_API_KEY` y `CLAUDE_MODEL` (y ninguna clave queda en git)
 
 **Verificación:**
-- [ ] `git grep -n "sk-ant"` no encuentra nada
-- [ ] Manual: el proyecto aparece en el panel de Supabase
+- [x] `git grep -n "sk-ant"` no encuentra nada
+- [x] Manual: el proyecto aparece en el panel de Supabase
 
 **Dependencias:** Ninguna. La fundadora crea el proyecto con su cuenta (plan gratis) e invita al colaborador como miembro.
 
-**Archivos:** `supabase/config.toml`, `.gitignore`
+**Archivos:** `supabase/config.jsonc`, `supabase/.gitignore`
 
 **Tamaño:** XS
 
@@ -52,14 +52,14 @@ Cada tarea va en su propia rama y PR contra `main` (el repo es de la fundadora).
 **Descripción:** `index.ts` recibe `{ pdf: base64 }`, rechaza con `413` si pasa de 10 MB o de 100 páginas (contadas con `pdf-lib`), llama a `analyzeChecked` y responde `200 { result }`, `422` o `502`. Todavía sin login ni guardado. Se despliega y se mide: resuelve las preguntas abiertas 2 y 3 del spec.
 
 **Criterios de aceptación:**
-- [ ] Los 4 papers reales de `eval/papers/` y el escaneado responden `200` en menos de 60 s cada uno desde la función desplegada
-- [ ] Un PDF de ~10 MB llega a la función (o se documenta el límite real y se aplica el plan B de `tasks/plan.md`)
-- [ ] Un PDF de 101 páginas recibe `413` sin llamar a Claude; se anota el tiempo de CPU de `pdf-lib`
+- [x] Los 4 papers reales de `eval/papers/` y el escaneado responden `200` en menos de 60 s cada uno desde la función desplegada
+- [x] Un PDF de ~10 MB llega a la función (o se documenta el límite real y se aplica el plan B de `tasks/plan.md`)
+- [x] Un PDF de 101 páginas recibe `413` sin llamar a Claude; se anota el tiempo de CPU de `pdf-lib`
 
 **Verificación:**
-- [ ] `deno test supabase/functions/analyze/` pasa
-- [ ] Manual: `curl` a la función con cada PDF; resultados (tiempo, tokens, costo) añadidos a `docs/evaluacion.md`
-- [ ] Preguntas abiertas 2 y 3 de `SPEC.md` movidas a "Resueltas"
+- [x] `deno test -R supabase/functions/analyze/` pasa
+- [x] Manual: `curl` a la función con cada PDF; resultados (tiempo, tokens, costo) añadidos a `docs/evaluacion.md`
+- [x] Preguntas abiertas 2 y 3 de `SPEC.md` movidas a "Resueltas"
 
 **Dependencias:** Tarea 2
 

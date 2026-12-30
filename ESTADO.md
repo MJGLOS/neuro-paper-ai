@@ -1,6 +1,6 @@
 # Estado de NeuroPaper AI — dónde quedamos
 
-Última sesión: **2026-12-29** · Rama: `tarea-2/analyze-ts` (subida; PR #2 abierto). PR #1 ya fusionado en `main` (2026-12-11).
+Última sesión: **2026-12-29** · PRs abiertos: #2 (tarea 2), #3 (tarea 1) y #4 (tarea 3, incluye #2 y #3). PR #1 fusionado en `main` (2026-12-11).
 
 ## Hecho
 - Auditoría del repo y del sitio: `docs/AUDITORIA-2026-10-27.md`. El sitio publicado no funciona (`app.js` da 404, sin backend ni clave).
@@ -14,7 +14,10 @@
 - Evaluación con 4 papers **reales** (ResNet, BERT, ayuno en Nat Commun, probióticos en Transl Psychiatry) más un escaneo generado: los 10 análisis fueron válidos al primer intento y ~100 % de las cifras estaban en la página citada en los dos modelos. Costó US$0,57. Resultados en `docs/evaluacion.md`; la verificación de cifras es `eval/cifras.py`. Los PDFs ficticios están en `eval/papers/ficticios/`.
 - Evaluación anterior (`eval/run.py`) con 5 PDFs ficticios costó US$1,76. Haiku 5.5 y Sonnet 5.5 tuvieron 100 % de cifras en la página citada. Haiku es entre 15 y 20 veces más barato.
 
+- **Tarea 1 hecha (2026-12-29):** proyecto de Supabase **NeuroPaper AI** (ref `yfnszxyecqwsgncpswqi`, East US Ohio, plan gratis) en la organización NeuroPaper de la fundadora; el colaborador es Administrator. CLI 3.8.0, `supabase init` (crea `supabase/config.jsonc`) y `supabase link` hechos. Secretos `ANTHROPIC_API_KEY` (la misma del `.env`) y `CLAUDE_MODEL=claude-haiku-5-5` guardados desde la Terminal del usuario.
 - **Tarea 2 hecha (2026-12-29):** `supabase/functions/analyze/analyze.ts` (port del núcleo) con `analyze_test.ts`; pasan `deno test -R supabase/functions/analyze/` y `deno check`. Prueba de humo real con ResNet en Haiku 5.5: válido al primer intento, 14 s, 44K/2,6K tokens (~US$0,006). Usa `messages.create` + `zodOutputFormat` en vez de `messages.parse` (este lanza con JSON cortado y se pierde el uso). Deno 2.9.10 instalado; versiones fijas: `@anthropic-ai/sdk@1.21.0`, `zod@4.6.7`.
+- **Tarea 3 hecha (2026-12-29):** Edge Function `analyze` (`index.ts`) desplegada en Supabase, con `verify_jwt` activo (pide la clave anon del proyecto). Los 5 papers reales y uno de 9,8 MB (13 MB en base64) responden 200 en 11–15 s, válidos al primer intento, ~US$0,005 cada uno; 101 páginas → 413 sin llamar a Claude; `pdf-lib` tarda menos de 100 ms. No hace falta el plan B de Storage. Detalles en `docs/evaluacion.md`.
+  - **Ojo:** la función todavía no pide login. Cualquiera con la clave anon puede gastar créditos; la clave aún no está publicada en ningún lado. Hay que poner el login (tarea 5) antes o junto con publicar el frontend con esa clave.
 
 ## Decisiones tomadas
 - **Backend en Supabase** (decidido el 2026-12-10; antes era Azure o AWS sin Supabase, y la fundadora no tiene Azure for Students activado).
@@ -31,6 +34,8 @@
 
 ## Cómo correr
 ```bash
+eval/medir_funcion.sh archivo.pdf...   # mide la función desplegada (gasta créditos)
+supabase functions deploy analyze   # desplegar
 deno test -R supabase/functions/analyze/   # pruebas del núcleo TS
 uv venv .venv && uv pip install --python .venv/bin/python -r requirements.txt
 .venv/bin/python backend/test_analyze.py   # pruebas
