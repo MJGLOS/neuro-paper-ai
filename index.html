@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>NeuroPaper AI · Entiende cualquier paper</title>
-  <meta name="description" content="Sube un PDF y recibe resumen, explicación sencilla, conceptos, quiz y preguntas de debate, cada dato con su página.">
+  <meta name="description" content="Sube un PDF y recibe resumen, explicación sencilla, conceptos, quiz y preguntas de debate, con la página donde aparece cada dato.">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#05060f">
   <link rel="icon" href="logo.svg" type="image/svg+xml">
@@ -49,7 +49,7 @@
       <div class="hero">
         <div class="hero-copy">
           <p class="badge"><span class="badge-dot" aria-hidden="true"></span>Para estudiantes que leen papers</p>
-          <h1 id="heroTitle">Entiende cualquier <em>paper</em>, con la página de cada dato.</h1>
+          <h1 id="heroTitle">Entiende cualquier <em>paper</em> y comprueba cada dato en su página.</h1>
           <p class="lead">Sube un PDF y recibe un resumen, una explicación sencilla, conceptos, un quiz y preguntas para debatir.</p>
 
           <!-- Sin sesión: enlace mágico -->
@@ -83,10 +83,7 @@
             <g class="orbit orbit-1"><ellipse cx="300" cy="300" rx="285" ry="92"/></g>
             <g class="orbit orbit-2"><ellipse cx="300" cy="300" rx="250" ry="70"/></g>
           </svg>
-          <img class="hero-neuron" src="img/neuron-hero.webp" width="850" height="1160" alt="">
-          <span class="soma"></span>
-          <span class="spark spark-1"></span>
-          <span class="spark spark-2"></span>
+          <canvas class="hero-brain" id="brain"></canvas>
         </div>
       </div>
 
@@ -256,5 +253,6 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"
   integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
 <script src="app.js"></script>
+<script src="brain.js"></script>
 </body>
 </html>

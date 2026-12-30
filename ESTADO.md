@@ -35,7 +35,7 @@
 ## Punto de pausa (2026-12-30)
 1. Que la fundadora revise y fusione el PR de `rediseno` (tareas 4–6 + rediseño). Al fusionarlo, GitHub Pages publica el sitio nuevo; la clave anon ya no es un riesgo porque la función exige sesión.
 2. Terminar la tarea 6: entrar (cuando el correo de Supabase deje), analizar un paper y ver la fila en `analyses` con tokens reales; comprobar que 422/502 no guardan fila.
-3. Actualizar `eval/medir_funcion.sh` (con la clave anon ahora recibe 401).
+3. ~~Actualizar `eval/medir_funcion.sh`~~ hecho (rama `tarea-6b/medir-y-cerebro`): usa `NP_TOKEN` (token de sesión). Misma rama: cerebro 3D en canvas (`brain.js`) en vez de la neurona del inicio, y título más claro.
 4. SMTP propio antes de usuarios reales. Luego tareas 7+ (historial, cuota con backfill de `profiles`).
 
 ## Decisiones tomadas
@@ -53,7 +53,7 @@
 
 ## Cómo correr
 ```bash
-eval/medir_funcion.sh archivo.pdf...   # mide la función desplegada (gasta créditos)
+NP_TOKEN=... eval/medir_funcion.sh archivo.pdf...   # mide la función desplegada (gasta créditos)
 supabase functions deploy analyze   # desplegar
 deno test -R supabase/functions/analyze/   # pruebas del núcleo TS
 uv venv .venv && uv pip install --python .venv/bin/python -r requirements.txt
