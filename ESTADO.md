@@ -1,6 +1,6 @@
 # Estado de NeuroPaper AI — dónde quedamos
 
-Última sesión: **2026-12-29** · Rama: `tarea-2/analyze-ts` (local, sin subir). PR #1 ya fusionado en `main` (2026-12-11).
+Última sesión: **2026-12-29** · Rama: `tarea-2/analyze-ts` (subida; PR #2 abierto). PR #1 ya fusionado en `main` (2026-12-11).
 
 ## Hecho
 - Auditoría del repo y del sitio: `docs/AUDITORIA-2026-10-27.md`. El sitio publicado no funciona (`app.js` da 404, sin backend ni clave).
