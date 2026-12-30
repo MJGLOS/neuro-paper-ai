@@ -91,6 +91,14 @@ const SUPABASE_URL = 'https://yfnszxyecqwsgncpswqi.supabase.co';
 const FUNCTION_URL = SUPABASE_URL + '/functions/v1/analyze';
 const ANON_KEY     = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlmbnN6eHllY3F3c2duY3Bzd3FpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1ODk0MzEsImV4cCI6MjExNDE2NTQzMX0.jNZd6z4Y5-AX4JZSL6I24Gv0tDCbojkYZlfWkF07Rr8';
 
+// Si el enlace mágico falla (vencido o ya usado), Supabase vuelve con el error en el # de la URL
+const authError = new URLSearchParams(location.hash.slice(1)).get('error_description');
+if (authError) {
+  console.error('auth:', location.hash);
+  showToast(`⚠️ El enlace no funcionó (${authError}). Pide uno nuevo`, 10000);
+  history.replaceState(null, '', location.pathname);
+}
+
 const sb = supabase.createClient(SUPABASE_URL, ANON_KEY);
 let session = null;
 
@@ -318,9 +326,9 @@ function scrollToPricing() {
 }
 
 // ── Toast ──────────────────────────────────────────────────────
-function showToast(message) {
+function showToast(message, ms = 3000) {
   const toast = document.getElementById('toast');
   toast.textContent = message;
   toast.classList.add('show');
-  setTimeout(() => toast.classList.remove('show'), 3000);
+  setTimeout(() => toast.classList.remove('show'), ms);
 }
