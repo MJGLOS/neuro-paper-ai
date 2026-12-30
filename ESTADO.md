@@ -1,6 +1,6 @@
 # Estado de NeuroPaper AI — dónde quedamos
 
-Última sesión: **2026-12-29** · PRs #1–#4 fusionados. Ramas **locales sin subir** (apiladas): `tarea-4/frontend` → `tarea-5/esquema` → `tarea-6/login`.
+Última sesión: **2026-12-29** · PRs #1–#4 fusionados. Ramas **locales sin subir** (apiladas): `tarea-4/frontend` → `tarea-5/esquema` → `tarea-6/login` → `rediseno`.
 
 ## Hecho
 - Auditoría del repo y del sitio: `docs/AUDITORIA-2026-10-27.md`. El sitio publicado no funciona (`app.js` da 404, sin backend ni clave).
@@ -21,8 +21,9 @@
 - **Tarea 4 hecha (2026-12-29):** `app (1).js` → `app.js`; llama a la función (no a Anthropic), todo con `textContent`/`addEventListener`, páginas ("p. 4") en resumen, conceptos y explicaciones del quiz, sin la pestaña "Conexión con IA", mensajes para 400/413/422/502. La función ahora responde CORS solo a `http://localhost:8000` y `https://mjglos.github.io`. Probado en Chrome con Playwright (ResNet de punta a punta, quiz, 101 páginas, consola sin errores). Se cambió una línea del prompt (explicaciones sin letras de opción); evaluación repetida en `docs/evaluacion.md`.
   - El sitio de GitHub Pages (https://mjglos.github.io/neuro-paper-ai/) publica `main`: fusionar la tarea 4 publica la clave anon y deja la función abierta hasta el login (tarea 6).
 - **Tarea 5 hecha (2026-12-29):** `supabase/migrations/0001_init.sql` (profiles, analyses, trigger de perfil free, RLS) y `supabase/tests/rls.sql`, que pasa en local (y falla si se abre un hueco). **Falta aplicarla al proyecto remoto** (`supabase db push --remote`, lo corre el usuario).
-- **Tarea 6 en curso (2026-12-29):** login con enlace mágico (supabase-js 2.120.0 desde jsDelivr con hash SRI). La función exige sesión (la clave anon ya recibe 401, desplegada) y guarda el análisis con la service role vía REST (sin dependencias nuevas); responde `{ id, result }`. Falta: migración remota, URLs de Auth en el panel (Site URL `https://mjglos.github.io/neuro-paper-ai/`, redirect `http://localhost:8000/`) y probar con un correo real.
+- **Tarea 6 en curso (2026-12-29):** login con enlace mágico (supabase-js 2.120.0 desde jsDelivr con hash SRI). La función exige sesión (la clave anon ya recibe 401, desplegada) y guarda el análisis con la service role vía REST (sin dependencias nuevas); responde `{ id, result }`. Migración aplicada en remoto y URLs de Auth configuradas por el usuario; el login funcionó. Falta ver una fila guardada en `analyses` (el correo de Supabase llegó a su límite por hora).
   - El correo de Supabase por defecto solo envía a miembros de la organización y pocos por hora: para usuarios reales hace falta un SMTP propio (por ejemplo Resend) antes de publicar.
+- **Rediseño visual desde cero (2026-12-29, rama `rediseno`):** Geist + Geist Mono, neutros fríos + acento verde azulado, claro/oscuro automático, íconos Phosphor (sin emojis). Inicio dividido con el formulario como protagonista y un resultado real de ResNet; vista "analizando" sin pasos falsos; pestañas con teclado. Planes ya según el SPEC (adelanta parte de la tarea 10). Falta: aprobación de la fundadora y un contacto real para pedir Pro.
 
 ## Decisiones tomadas
 - **Backend en Supabase** (decidido el 2026-12-10; antes era Azure o AWS sin Supabase, y la fundadora no tiene Azure for Students activado).
