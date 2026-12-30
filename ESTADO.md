@@ -35,7 +35,7 @@
 ## Punto de pausa (2026-12-30)
 1. Que la fundadora revise y fusione el PR de `rediseno` (tareas 4–6 + rediseño). Al fusionarlo, GitHub Pages publica el sitio nuevo; la clave anon ya no es un riesgo porque la función exige sesión.
 2. Terminar la tarea 6: entrar (cuando el correo de Supabase deje), analizar un paper y ver la fila en `analyses` con tokens reales; comprobar que 422/502 no guardan fila.
-3. ~~Actualizar `eval/medir_funcion.sh`~~ hecho (rama `tarea-6b/medir-y-cerebro`): usa `NP_TOKEN` (token de sesión). Misma rama: cerebro 3D en canvas (`brain.js`) en vez de la neurona del inicio, y título más claro.
+3. ~~Actualizar `eval/medir_funcion.sh`~~ hecho (rama `tarea-6b/medir-y-cerebro`): usa `NP_TOKEN` (token de sesión). Misma rama: cerebro 3D en canvas (`brain.js`, vista lateral con surcos, neuronas que se encienden y pulsos) en vez de la neurona del inicio, sin los anillos; título «Beyond the Paper. Into the Mind.»; parallax en toda la app (puntero en :root, fondo de neuronas fijo, tarjetas a distinta profundidad).
 4. SMTP propio antes de usuarios reales. Luego tareas 7+ (historial, cuota con backfill de `profiles`).
 
 ## Decisiones tomadas

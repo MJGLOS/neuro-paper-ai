@@ -318,17 +318,13 @@ $('newBtn').addEventListener('click', () => {
   setView('landing');
 });
 
-// ── Parallax con el puntero en el inicio ──────────────────────
-// Solo con mouse y si la persona no pidió reducir movimiento. El CSS usa --px y --py (de -0.5 a 0.5).
+// ── Parallax con el puntero en toda la app ────────────────────
+// Solo con mouse y si la persona no pidió reducir movimiento. El CSS usa --px y --py (de -0.5 a 0.5) en :root.
 if (matchMedia('(pointer: fine) and (prefers-reduced-motion: no-preference)').matches) {
-  const hero = $('hero');
-  hero.addEventListener('pointermove', (e) => {
-    const r = hero.getBoundingClientRect();
-    hero.style.setProperty('--px', ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
-    hero.style.setProperty('--py', ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
+  const root = document.documentElement.style;
+  addEventListener('pointermove', (e) => {
+    root.setProperty('--px', (e.clientX / innerWidth - 0.5).toFixed(3));
+    root.setProperty('--py', (e.clientY / innerHeight - 0.5).toFixed(3));
   });
-  hero.addEventListener('pointerleave', () => {
-    hero.style.setProperty('--px', 0);
-    hero.style.setProperty('--py', 0);
-  });
+  document.addEventListener('pointerleave', () => { root.setProperty('--px', 0); root.setProperty('--py', 0); });
 }
