@@ -17,7 +17,7 @@ Pasar del sitio estático roto (llama a Anthropic desde el navegador, sin clave)
 ## Lista de tareas
 
 ### Fase 0: Preparación
-- [ ] Tarea 1: Herramientas y proyecto de Supabase
+- [x] Tarea 1: Herramientas y proyecto de Supabase
 
 ### Fase 1: Análisis sin login (riesgo primero)
 - [ ] Tarea 2: Núcleo `analyze.ts` en TypeScript con pruebas

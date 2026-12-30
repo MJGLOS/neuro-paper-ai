@@ -10,17 +10,17 @@ Cada tarea va en su propia rama y PR contra `main` (el repo es de la fundadora).
 **Descripción:** Instalar Deno y la CLI de Supabase, ejecutar `supabase init` en el repo y enlazarlo a un proyecto remoto en el plan gratis. Guardar `ANTHROPIC_API_KEY` y `CLAUDE_MODEL=claude-haiku-5-5` como secretos.
 
 **Criterios de aceptación:**
-- [ ] `deno --version` y `supabase --version` funcionan
-- [ ] `supabase/config.toml` en el repo y `supabase link` hecho contra el proyecto remoto
-- [ ] `supabase secrets list` muestra `ANTHROPIC_API_KEY` y `CLAUDE_MODEL` (y ninguna clave queda en git)
+- [x] `deno --version` y `supabase --version` funcionan
+- [x] `supabase/config.jsonc` (la CLI 3.x ya no crea `config.toml`) en el repo y `supabase link` hecho contra el proyecto remoto
+- [x] `supabase secrets list` muestra `ANTHROPIC_API_KEY` y `CLAUDE_MODEL` (y ninguna clave queda en git)
 
 **Verificación:**
-- [ ] `git grep -n "sk-ant"` no encuentra nada
-- [ ] Manual: el proyecto aparece en el panel de Supabase
+- [x] `git grep -n "sk-ant"` no encuentra nada
+- [x] Manual: el proyecto aparece en el panel de Supabase
 
 **Dependencias:** Ninguna. La fundadora crea el proyecto con su cuenta (plan gratis) e invita al colaborador como miembro.
 
-**Archivos:** `supabase/config.toml`, `.gitignore`
+**Archivos:** `supabase/config.jsonc`, `supabase/.gitignore`
 
 **Tamaño:** XS
 

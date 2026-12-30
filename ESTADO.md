@@ -14,6 +14,8 @@
 - Evaluación con 4 papers **reales** (ResNet, BERT, ayuno en Nat Commun, probióticos en Transl Psychiatry) más un escaneo generado: los 10 análisis fueron válidos al primer intento y ~100 % de las cifras estaban en la página citada en los dos modelos. Costó US$0,57. Resultados en `docs/evaluacion.md`; la verificación de cifras es `eval/cifras.py`. Los PDFs ficticios están en `eval/papers/ficticios/`.
 - Evaluación anterior (`eval/run.py`) con 5 PDFs ficticios costó US$1,76. Haiku 5.5 y Sonnet 5.5 tuvieron 100 % de cifras en la página citada. Haiku es entre 15 y 20 veces más barato.
 
+- **Tarea 1 hecha (2026-12-29):** proyecto de Supabase **NeuroPaper AI** (ref `yfnszxyecqwsgncpswqi`, East US Ohio, plan gratis) en la organización NeuroPaper de la fundadora; el colaborador es Administrator. CLI 3.8.0, `supabase init` (crea `supabase/config.jsonc`) y `supabase link` hechos. Secretos `ANTHROPIC_API_KEY` (la misma del `.env`) y `CLAUDE_MODEL=claude-haiku-5-5` guardados desde la Terminal del usuario.
+
 ## Decisiones tomadas
 - **Backend en Supabase** (decidido el 2026-12-10; antes era Azure o AWS sin Supabase, y la fundadora no tiene Azure for Students activado).
 - Repo de la fundadora (MJGLOS/neuro-paper-ai). El usuario es colaborador: trabajar con ramas y PRs.
