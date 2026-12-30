@@ -77,7 +77,10 @@ function showAuth() {
   $('uploadWrap').hidden = !signedIn;
   $('userEmail').hidden  = !signedIn;
   $('logoutBtn').hidden  = !signedIn;
-  $('userEmail').textContent = signedIn ? session.user.email : '';
+  $('navLogin').hidden   = signedIn;
+  $('userAvatar').hidden = !signedIn;
+  $('userEmail').textContent  = signedIn ? session.user.email : '';
+  $('userAvatar').textContent = signedIn ? session.user.email[0].toUpperCase() : '';
 }
 
 sb.auth.onAuthStateChange((_event, newSession) => {
@@ -108,12 +111,16 @@ $('logoutBtn').addEventListener('click', () => {
   setView('landing');
 });
 
-// "Planes" vive en el inicio: volver a él si estamos en otra vista
-document.querySelector('.navlink').addEventListener('click', () => { if (view !== 'landing') setView('landing'); });
+// El menú apunta a secciones del inicio: volver a él si estamos en otra vista
+document.querySelectorAll('.navlink').forEach((a) => a.addEventListener('click', () => { if (view !== 'landing') setView('landing'); }));
 
-$('startBtn').addEventListener('click', () => {
-  setTimeout(() => (session ? $('fileInput') : $('loginEmail')).focus({ preventScroll: true }), 400);
-});
+// "Entrar" y "Empezar gratis" llevan al formulario (o a la subida, si ya hay sesión)
+for (const id of ['startBtn', 'navLogin']) {
+  $(id).addEventListener('click', () => {
+    if (view !== 'landing') setView('landing');
+    setTimeout(() => (session ? $('fileInput') : $('loginEmail')).focus({ preventScroll: true }), 400);
+  });
+}
 
 // ── Subida ─────────────────────────────────────────────────────
 $('fileInput').addEventListener('change', (e) => {
@@ -274,10 +281,12 @@ function pickAnswer(buttons, fb, selected, correct, explanation) {
 }
 
 function refreshScore() {
-  const text = `${quizScore}/${quizAnswered || quizTotal}`;
-  $('scoreText').textContent = text;
-  $('quizScore').textContent = quizAnswered ? text : '';
-  $('scorePill').hidden = quizAnswered === 0;
+  $('scoreText').textContent = `${quizScore}/${quizTotal}`;
+  $('scoreRing').style.setProperty('--pct', quizTotal ? quizScore / quizTotal : 0);
+  $('quizScore').textContent = quizAnswered ? `${quizScore}/${quizAnswered}` : '';
+  $('scoreHint').textContent = quizAnswered === 0 ? 'Aún sin responder'
+    : quizAnswered < quizTotal ? `Respondiste ${quizAnswered} de ${quizTotal}`
+    : 'Quiz completo';
 }
 
 // ── Pestañas (con flechas del teclado) ─────────────────────────
@@ -296,7 +305,8 @@ function selectTab(name, focus = false) {
 tabs.forEach((tab, i) => {
   tab.addEventListener('click', () => selectTab(tab.dataset.tab));
   tab.addEventListener('keydown', (e) => {
-    const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    if (step) e.preventDefault();
     if (step) selectTab(tabs[(i + step + tabs.length) % tabs.length].dataset.tab, true);
     if (e.key === 'Home') selectTab(tabs[0].dataset.tab, true);
     if (e.key === 'End') selectTab(tabs[tabs.length - 1].dataset.tab, true);

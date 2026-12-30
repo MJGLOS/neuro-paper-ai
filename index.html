@@ -6,11 +6,11 @@
   <title>NeuroPaper AI · Entiende cualquier paper</title>
   <meta name="description" content="Sube un PDF y recibe resumen, explicación sencilla, conceptos, quiz y preguntas de debate, cada dato con su página.">
   <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#070918">
+  <meta name="theme-color" content="#05060f">
   <link rel="icon" href="logo.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300..700;1,400..600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css"
     integrity="sha384-6p9AefaqUhEVheRlj1mpAkbngHXy9mbYMrIdcIt4Jlc9lOLIablJq3bBsLOjGwZ7" crossorigin="anonymous">
   <link rel="stylesheet" href="styles.css">
@@ -20,65 +20,126 @@
 <a class="skip" href="#main">Saltar al contenido</a>
 
 <header class="topbar">
-  <div class="wrap topbar-inner">
-    <a class="brand" href="./" aria-label="NeuroPaper AI, inicio"><img src="logo.svg" alt="" width="32" height="32">Neuro<span>Paper</span></a>
-    <nav class="topnav" aria-label="Principal">
-      <a class="navlink" href="#planes">Planes</a>
+  <div class="topbar-inner">
+    <a class="brand" href="./" aria-label="NeuroPaper AI, inicio"><img src="logo.svg" alt="" width="34" height="34">Neuro<span>Paper</span></a>
+    <nav class="pillnav" aria-label="Principal">
+      <a class="navlink" href="#hero"><i class="ph ph-house" aria-hidden="true"></i>Inicio</a>
+      <a class="navlink" href="#features"><i class="ph ph-file-magnifying-glass" aria-hidden="true"></i>Ejemplo</a>
+      <a class="navlink" href="#planes"><i class="ph ph-tag" aria-hidden="true"></i>Planes</a>
+    </nav>
+    <div class="topbar-user">
+      <a class="btn btn-outline btn-sm" href="#hero" id="navLogin">Entrar</a>
+      <span class="avatar" id="userAvatar" hidden aria-hidden="true"></span>
       <span class="nav-user" id="userEmail" hidden></span>
-      <button class="btn btn-ghost btn-sm" id="logoutBtn" type="button" hidden>
+      <button class="btn btn-outline btn-sm" id="logoutBtn" type="button" hidden>
         <i class="ph ph-sign-out" aria-hidden="true"></i>Salir
       </button>
-    </nav>
+    </div>
   </div>
 </header>
 
 <main id="main">
 
-  <!-- ── Inicio: el formulario es el protagonista ── -->
+  <!-- ── Inicio: un marco con la neurona de Cajal, el formulario y las cinco secciones ── -->
   <section class="hero-band" id="hero" aria-labelledby="heroTitle">
-  <img class="hero-bg" src="img/neurons-bg.webp" alt="" aria-hidden="true" width="1198" height="922">
-  <div class="hero wrap">
-    <div class="hero-copy">
-      <h1 id="heroTitle">Entiende <span class="hl-word">cualquier paper</span>, con la página de cada dato.</h1>
-      <p class="lead">Sube un PDF y recibe un resumen, una explicación sencilla, conceptos, un quiz y preguntas para debatir.</p>
+    <div class="frame">
+      <img class="hero-bg" src="img/neurons-bg.webp" alt="" aria-hidden="true" width="1198" height="922">
+      <img class="hero-bg hero-bg-2" src="img/cortex.webp" alt="" aria-hidden="true" width="382" height="1124">
 
-      <!-- Sin sesión: enlace mágico -->
-      <form class="action-card" id="loginWrap" hidden novalidate>
-        <label class="field-label" for="loginEmail">Tu correo</label>
-        <div class="field-row">
-          <input class="input" type="email" id="loginEmail" required placeholder="nombre@universidad.edu.co" autocomplete="email">
-          <button class="btn btn-primary" type="submit" id="loginBtn">Enviar enlace</button>
+      <div class="hero">
+        <div class="hero-copy">
+          <p class="badge"><span class="badge-dot" aria-hidden="true"></span>Para estudiantes que leen papers</p>
+          <h1 id="heroTitle">Entiende cualquier <em>paper</em>, con la página de cada dato.</h1>
+          <p class="lead">Sube un PDF y recibe un resumen, una explicación sencilla, conceptos, un quiz y preguntas para debatir.</p>
+
+          <!-- Sin sesión: enlace mágico -->
+          <form class="login-pill" id="loginWrap" hidden novalidate>
+            <label class="sr-only" for="loginEmail">Tu correo</label>
+            <i class="ph ph-envelope-simple" aria-hidden="true"></i>
+            <input class="input" type="email" id="loginEmail" required placeholder="Tu correo de la universidad" autocomplete="email" aria-describedby="loginHelp">
+            <button class="btn btn-primary" type="submit" id="loginBtn">Enviar enlace<i class="ph ph-arrow-right" aria-hidden="true"></i></button>
+          </form>
+
+          <!-- Con sesión: subir el PDF -->
+          <div class="dropzone" id="uploadWrap" hidden>
+            <input type="file" id="fileInput" accept="application/pdf,.pdf" class="sr-only" aria-describedby="uploadHelp">
+            <label for="fileInput" class="dropzone-inner" id="uploadZone">
+              <i class="ph ph-file-pdf dropzone-icon" aria-hidden="true"></i>
+              <span>
+                <span class="dropzone-title">Arrastra tu PDF o <u>elige un archivo</u></span>
+                <span class="field-help" id="uploadHelp">Hasta 10 MB y 100 páginas</span>
+              </span>
+            </label>
+          </div>
+
+          <div class="hero-ctas">
+            <a class="btn btn-outline" href="#features"><i class="ph ph-play" aria-hidden="true"></i>Ver un ejemplo</a>
+            <p class="field-help" id="loginHelp">Entras con un enlace a tu correo, sin contraseña.</p>
+          </div>
         </div>
-        <p class="field-help">Te llega un enlace para entrar, sin contraseña.</p>
-      </form>
 
-      <!-- Con sesión: subir el PDF -->
-      <div class="action-card dropzone" id="uploadWrap" hidden>
-        <input type="file" id="fileInput" accept="application/pdf,.pdf" class="sr-only" aria-describedby="uploadHelp">
-        <label for="fileInput" class="dropzone-inner" id="uploadZone">
-          <i class="ph ph-file-pdf dropzone-icon" aria-hidden="true"></i>
-          <span class="dropzone-title">Arrastra tu PDF aquí o <u>elige un archivo</u></span>
-          <span class="field-help" id="uploadHelp">Hasta 10 MB y 100 páginas</span>
-        </label>
+        <div class="hero-visual" aria-hidden="true">
+          <svg class="orbits" viewBox="0 0 600 600">
+            <g class="orbit orbit-1"><ellipse cx="300" cy="300" rx="285" ry="92"/></g>
+            <g class="orbit orbit-2"><ellipse cx="300" cy="300" rx="250" ry="70"/></g>
+          </svg>
+          <img class="hero-neuron" src="img/neuron-hero.webp" width="850" height="1160" alt="">
+          <span class="soma"></span>
+          <span class="spark spark-1"></span>
+          <span class="spark spark-2"></span>
+        </div>
+      </div>
+
+      <!-- Las cinco secciones del análisis -->
+      <ul class="hero-cards" aria-label="Qué recibes">
+        <li><a class="gcard" href="#features">
+          <img src="img/cortex.webp" alt="" width="382" height="1124">
+          <i class="ph ph-list-checks" aria-hidden="true"></i>
+          <strong>Resumen con páginas</strong><span>Cada afirmación dice dónde está.</span>
+          <span class="go" aria-hidden="true"><i class="ph ph-arrow-right"></i></span>
+        </a></li>
+        <li><a class="gcard" href="#features">
+          <img src="img/card-star.webp" alt="" width="487" height="420">
+          <i class="ph ph-lightbulb" aria-hidden="true"></i>
+          <strong>Explicación sencilla</strong><span>Con una analogía cotidiana.</span>
+          <span class="go" aria-hidden="true"><i class="ph ph-arrow-right"></i></span>
+        </a></li>
+        <li><a class="gcard" href="#features">
+          <img src="img/card-c.webp" alt="" width="392" height="416">
+          <i class="ph ph-books" aria-hidden="true"></i>
+          <strong>Conceptos clave</strong><span>Definidos según el documento.</span>
+          <span class="go" aria-hidden="true"><i class="ph ph-arrow-right"></i></span>
+        </a></li>
+        <li><a class="gcard" href="#features">
+          <img src="img/card-j.webp" alt="" width="486" height="470">
+          <i class="ph ph-exam" aria-hidden="true"></i>
+          <strong>Quiz</strong><span>Tres preguntas explicadas.</span>
+          <span class="go" aria-hidden="true"><i class="ph ph-arrow-right"></i></span>
+        </a></li>
+        <li><a class="gcard" href="#features">
+          <img src="img/card-purkinje.webp" alt="" width="496" height="506">
+          <i class="ph ph-chats" aria-hidden="true"></i>
+          <strong>Debate</strong><span>Cinco preguntas para clase.</span>
+          <span class="go" aria-hidden="true"><i class="ph ph-arrow-right"></i></span>
+        </a></li>
+      </ul>
+
+      <div class="hero-foot">
+        <p class="foot-signal">
+          <svg viewBox="0 0 64 24" aria-hidden="true"><path d="M0 14H18L21 16L24 14H28L31 12L34 2L37 22L40 15L43 14H64"/></svg>
+          Dibujos de neuronas: Santiago Ramón y Cajal
+        </p>
+        <p class="foot-pill"><i class="ph ph-lock-simple" aria-hidden="true"></i>Tu PDF no se guarda</p>
       </div>
     </div>
-
-    <div class="hero-visual">
-    <img class="hero-neuron" src="img/neuron-hero.webp" width="850" height="1160"
-      alt="Célula de Purkinje dibujada por Santiago Ramón y Cajal">
-    <span class="soma" aria-hidden="true"></span>
-    </div>
-  </div>
   </section>
 
-  <!-- ── Qué recibes ── -->
-  <section class="features wrap" id="features" aria-labelledby="featTitle">
-    <div class="demo">
-      <div class="demo-copy">
-        <h2 id="demoTitle">Así se ve un resultado real</h2>
-        <p class="lead">Este es el paper de ResNet. Cada afirmación trae su página, para que la compruebes en el PDF.</p>
-      </div>
-        <!-- Ejemplo real: resultado del paper de ResNet -->
+  <!-- ── Ejemplo real ── -->
+  <section class="demo wrap" id="features" aria-labelledby="demoTitle">
+    <div class="demo-copy">
+      <h2 id="demoTitle">Así se ve un resultado <em>real</em>.</h2>
+      <p class="lead">Este es el paper de ResNet. Cada afirmación trae su página, para que la compruebes en el PDF.</p>
+    </div>
     <figure class="sample" aria-label="Ejemplo de resultado">
       <div class="sample-head">
         <i class="ph ph-file-text" aria-hidden="true"></i>
@@ -95,36 +156,6 @@
       </div>
       <figcaption>Generado por NeuroPaper a partir del PDF original.</figcaption>
     </figure>
-    </div>
-    <h2 id="featTitle">Cinco formas de leer el mismo paper</h2>
-    <div class="feat-grid">
-      <article class="feat feat-main">
-        <img class="feat-img" src="img/cortex.webp" alt="" aria-hidden="true" width="382" height="1124">
-        <i class="ph ph-list-checks" aria-hidden="true"></i>
-        <h3>Resumen con páginas</h3>
-        <p>Objetivo, método, resultados y limitaciones. Cada afirmación dice en qué página del PDF está, para que la verifiques.</p>
-      </article>
-      <article class="feat">
-        <i class="ph ph-lightbulb" aria-hidden="true"></i>
-        <h3>Explicación sencilla</h3>
-        <p>Tres o cuatro frases con una analogía cotidiana.</p>
-      </article>
-      <article class="feat">
-        <i class="ph ph-books" aria-hidden="true"></i>
-        <h3>Conceptos clave</h3>
-        <p>De cinco a ocho términos, definidos según el documento.</p>
-      </article>
-      <article class="feat">
-        <i class="ph ph-exam" aria-hidden="true"></i>
-        <h3>Quiz</h3>
-        <p>Tres preguntas con la explicación de cada respuesta.</p>
-      </article>
-      <article class="feat">
-        <i class="ph ph-chats" aria-hidden="true"></i>
-        <h3>Debate</h3>
-        <p>Cinco preguntas sobre método, límites e implicaciones.</p>
-      </article>
-    </div>
   </section>
 
   <!-- ── Planes ── -->
@@ -138,7 +169,7 @@
           <li><i class="ph ph-check" aria-hidden="true"></i>3 análisis al mes</li>
           <li><i class="ph ph-check" aria-hidden="true"></i>Las cinco secciones, con páginas</li>
         </ul>
-        <a class="btn btn-primary" href="#hero" id="startBtn">Empezar gratis</a>
+        <a class="btn btn-primary" href="#hero" id="startBtn">Empezar gratis<i class="ph ph-arrow-right" aria-hidden="true"></i></a>
       </article>
       <article class="plan plan-pro">
         <h3>Pro</h3>
@@ -154,42 +185,58 @@
 
   <!-- ── Analizando ── -->
   <section class="processing wrap" id="processingPanel" aria-live="polite" aria-busy="true" hidden>
-    <p class="proc-file"><i class="ph ph-file-pdf" aria-hidden="true"></i><span id="paperName"></span></p>
-    <h2>Leyendo tu paper</h2>
-    <p class="field-help">Suele tardar entre 10 y 20 segundos.</p>
-    <svg class="spike" viewBox="0 0 480 56" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="spike-base" d="M0 30 H60 L66 34 L72 30 H110 L118 27 L124 2 L130 52 L138 36 L146 30 H230 L236 34 L242 30 H300 L308 27 L314 2 L320 52 L328 36 L336 30 H420 L426 34 L432 30 H480"/><path class="spike-live" d="M0 30 H60 L66 34 L72 30 H110 L118 27 L124 2 L130 52 L138 36 L146 30 H230 L236 34 L242 30 H300 L308 27 L314 2 L320 52 L328 36 L336 30 H420 L426 34 L432 30 H480" pathLength="100"/></svg>
-    <div class="skeleton" aria-hidden="true">
-      <span></span><span></span><span></span><span class="short"></span>
+    <div class="proc-card">
+      <img class="proc-neuron" src="img/card-star.webp" alt="" aria-hidden="true" width="487" height="420">
+      <p class="proc-file"><i class="ph ph-file-pdf" aria-hidden="true"></i><span id="paperName"></span></p>
+      <h2>Leyendo tu <em>paper</em></h2>
+      <p class="field-help">Suele tardar entre 10 y 20 segundos.</p>
+      <svg class="spike" viewBox="0 0 480 56" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="spike-base" d="M0 30 H60 L66 34 L72 30 H110 L118 27 L124 2 L130 52 L138 36 L146 30 H230 L236 34 L242 30 H300 L308 27 L314 2 L320 52 L328 36 L336 30 H420 L426 34 L432 30 H480"/><path class="spike-live" d="M0 30 H60 L66 34 L72 30 H110 L118 27 L124 2 L130 52 L138 36 L146 30 H230 L236 34 L242 30 H300 L308 27 L314 2 L320 52 L328 36 L336 30 H420 L426 34 L432 30 H480" pathLength="100"/></svg>
+      <div class="skeleton" aria-hidden="true">
+        <span></span><span></span><span></span><span class="short"></span>
+      </div>
     </div>
   </section>
 
-  <!-- ── Resultados ── -->
-  <section class="results wrap" id="resultsPanel" aria-labelledby="resultsTitle" hidden>
-    <img class="results-neuron" src="img/neuron-hero.webp" alt="" aria-hidden="true" width="850" height="1160">
-    <div class="results-head">
-      <div>
-        <p class="field-help">Análisis de</p>
-        <h2 id="resultsTitle"></h2>
-      </div>
-      <div class="results-actions">
-        <span class="score" id="scorePill" hidden><i class="ph ph-trophy" aria-hidden="true"></i><span id="scoreText">0 / 0</span></span>
-        <button class="btn btn-ghost" id="newBtn" type="button"><i class="ph ph-arrow-counter-clockwise" aria-hidden="true"></i>Otro paper</button>
+  <!-- ── Resultados: panel con barra lateral ── -->
+  <section class="results" id="resultsPanel" aria-labelledby="resultsTitle" hidden>
+    <div class="dash">
+      <aside class="dash-side">
+        <div class="tabs" role="tablist" aria-label="Secciones del análisis" aria-orientation="vertical">
+          <button class="tab" role="tab" data-tab="summary" id="t-summary" aria-controls="tab-summary" aria-selected="true"><i class="ph ph-list-checks" aria-hidden="true"></i>Resumen</button>
+          <button class="tab" role="tab" data-tab="simple" id="t-simple" aria-controls="tab-simple" aria-selected="false" tabindex="-1"><i class="ph ph-lightbulb" aria-hidden="true"></i>Sencillo</button>
+          <button class="tab" role="tab" data-tab="concepts" id="t-concepts" aria-controls="tab-concepts" aria-selected="false" tabindex="-1"><i class="ph ph-books" aria-hidden="true"></i>Conceptos</button>
+          <button class="tab" role="tab" data-tab="quiz" id="t-quiz" aria-controls="tab-quiz" aria-selected="false" tabindex="-1"><i class="ph ph-exam" aria-hidden="true"></i>Quiz <span class="tab-count" id="quizScore"></span></button>
+          <button class="tab" role="tab" data-tab="debate" id="t-debate" aria-controls="tab-debate" aria-selected="false" tabindex="-1"><i class="ph ph-chats" aria-hidden="true"></i>Debate</button>
+        </div>
+        <div class="side-card">
+          <img src="img/card-c.webp" alt="" aria-hidden="true" width="392" height="416">
+          <p><strong>¿Otro paper?</strong><span>Analízalo en segundos.</span></p>
+          <button class="btn btn-primary btn-sm" id="newBtn" type="button"><i class="ph ph-plus" aria-hidden="true"></i>Otro paper</button>
+        </div>
+      </aside>
+
+      <div class="dash-main">
+        <div class="dash-top">
+          <div class="dash-hero">
+            <img class="dash-neuron" src="img/neuron-hero.webp" alt="" aria-hidden="true" width="850" height="1160">
+            <p class="badge"><span class="badge-dot" aria-hidden="true"></span>Análisis de</p>
+            <h2 id="resultsTitle"></h2>
+            <p class="field-help">Cada dato trae su página del PDF.</p>
+          </div>
+          <div class="dash-score" id="scorePill">
+            <p class="dash-score-title">Tu quiz</p>
+            <div class="ring" id="scoreRing" style="--pct: 0"><span id="scoreText">0/3</span></div>
+            <p class="field-help" id="scoreHint">Aún sin responder</p>
+          </div>
+        </div>
+
+        <div class="panel" role="tabpanel" id="tab-summary" aria-labelledby="t-summary" tabindex="0"><div id="summaryText"></div></div>
+        <div class="panel" role="tabpanel" id="tab-simple" aria-labelledby="t-simple" tabindex="0" hidden><p class="simple" id="simpleText"></p></div>
+        <div class="panel" role="tabpanel" id="tab-concepts" aria-labelledby="t-concepts" tabindex="0" hidden><dl class="concepts" id="conceptsCloud"></dl></div>
+        <div class="panel" role="tabpanel" id="tab-quiz" aria-labelledby="t-quiz" tabindex="0" hidden><div class="quiz" id="quizList"></div></div>
+        <div class="panel" role="tabpanel" id="tab-debate" aria-labelledby="t-debate" tabindex="0" hidden><ol class="debate" id="debateList"></ol></div>
       </div>
     </div>
-
-    <div class="tabs" role="tablist" aria-label="Secciones del análisis">
-      <button class="tab" role="tab" data-tab="summary" id="t-summary" aria-controls="tab-summary" aria-selected="true">Resumen</button>
-      <button class="tab" role="tab" data-tab="simple" id="t-simple" aria-controls="tab-simple" aria-selected="false" tabindex="-1">Sencillo</button>
-      <button class="tab" role="tab" data-tab="concepts" id="t-concepts" aria-controls="tab-concepts" aria-selected="false" tabindex="-1">Conceptos</button>
-      <button class="tab" role="tab" data-tab="quiz" id="t-quiz" aria-controls="tab-quiz" aria-selected="false" tabindex="-1">Quiz <span class="tab-count" id="quizScore"></span></button>
-      <button class="tab" role="tab" data-tab="debate" id="t-debate" aria-controls="tab-debate" aria-selected="false" tabindex="-1">Debate</button>
-    </div>
-
-    <div class="panel" role="tabpanel" id="tab-summary" aria-labelledby="t-summary" tabindex="0"><div id="summaryText"></div></div>
-    <div class="panel" role="tabpanel" id="tab-simple" aria-labelledby="t-simple" tabindex="0" hidden><p class="simple" id="simpleText"></p></div>
-    <div class="panel" role="tabpanel" id="tab-concepts" aria-labelledby="t-concepts" tabindex="0" hidden><dl class="concepts" id="conceptsCloud"></dl></div>
-    <div class="panel" role="tabpanel" id="tab-quiz" aria-labelledby="t-quiz" tabindex="0" hidden><div class="quiz" id="quizList"></div></div>
-    <div class="panel" role="tabpanel" id="tab-debate" aria-labelledby="t-debate" tabindex="0" hidden><ol class="debate" id="debateList"></ol></div>
   </section>
 
 </main>
